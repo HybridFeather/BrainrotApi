@@ -1,6 +1,0 @@
-@BrainrotApi.Core_HostAddress = http://localhost:5144
-
-GET {{BrainrotApi.Core_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###

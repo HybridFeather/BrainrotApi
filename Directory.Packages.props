@@ -1,0 +1,28 @@
+<Project>
+
+    <PropertyGroup>
+        <!-- 全解决方案的包版本只在本文件声明；各 .csproj 的 PackageReference 不写 Version -->
+        <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    </PropertyGroup>
+
+    <ItemGroup Label="日志">
+        <PackageVersion Include="Serilog.AspNetCore" Version="10.0.0"/>
+        <PackageVersion Include="Serilog.Settings.Configuration" Version="10.0.0"/>
+        <PackageVersion Include="Serilog.Sinks.Console" Version="6.1.1"/>
+        <PackageVersion Include="Serilog.Sinks.File" Version="7.0.0"/>
+    </ItemGroup>
+
+    <ItemGroup Label="数据访问">
+        <PackageVersion Include="SqlSugarCore" Version="5.1.4.211-preview20"/>
+        <!-- SqlSugarCore 自带 Npgsql 5.0.18，这里显式抬到 10.x；组合已在 TrollArchive 上跑通 -->
+        <PackageVersion Include="Npgsql" Version="10.0.1"/>
+        <!-- 校验 new-api 已存库的 bcrypt 密码哈希，不能换成 PBKDF2 -->
+        <PackageVersion Include="BCrypt.Net-Next" Version="4.0.3"/>
+    </ItemGroup>
+
+    <ItemGroup Label="框架">
+        <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.14"/>
+        <PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="6.35.0"/>
+    </ItemGroup>
+
+</Project>

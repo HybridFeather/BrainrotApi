@@ -1,2 +1,3 @@
-﻿/BrainrotApi.Core/obj/
-/.idea/
+﻿/.idea/
+**/bin/
+**/obj/

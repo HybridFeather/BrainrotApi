@@ -1,4 +1,4 @@
-namespace BrainrotApi.Core;
+namespace BrainrotApi.Gateway;
 
 public class WeatherForecast
 {

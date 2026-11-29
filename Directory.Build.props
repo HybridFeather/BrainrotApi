@@ -1,0 +1,15 @@
+<Project>
+
+    <PropertyGroup>
+        <!-- 各项目不必重复声明；需要例外时在各自的 .csproj 中覆盖 -->
+        <TargetFramework>net10.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <LangVersion>latest</LangVersion>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- bin/obj/.idea 等生成物由仓库根的 .gitignore 负责，这里不重复 -->
+    </ItemGroup>
+
+</Project>

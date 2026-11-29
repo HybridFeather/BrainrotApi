@@ -1,0 +1,28 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BrainrotApi.Core", "BrainrotApi.Core\BrainrotApi.Core.csproj", "{F74AE909-8431-4CF3-9699-70AA83624F92}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BrainrotApi.Gateway", "BrainrotApi.Gateway\BrainrotApi.Gateway.csproj", "{FE2343BF-B87D-481F-95D2-4BF3E94FBB2F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BrainrotApi.Infrastructure", "BrainrotApi.Infrastructure\BrainrotApi.Infrastructure.csproj", "{1045E5EF-5A4C-4219-B1F2-A97B0341A0F4}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{F74AE909-8431-4CF3-9699-70AA83624F92}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F74AE909-8431-4CF3-9699-70AA83624F92}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F74AE909-8431-4CF3-9699-70AA83624F92}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F74AE909-8431-4CF3-9699-70AA83624F92}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FE2343BF-B87D-481F-95D2-4BF3E94FBB2F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FE2343BF-B87D-481F-95D2-4BF3E94FBB2F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FE2343BF-B87D-481F-95D2-4BF3E94FBB2F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FE2343BF-B87D-481F-95D2-4BF3E94FBB2F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1045E5EF-5A4C-4219-B1F2-A97B0341A0F4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1045E5EF-5A4C-4219-B1F2-A97B0341A0F4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1045E5EF-5A4C-4219-B1F2-A97B0341A0F4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1045E5EF-5A4C-4219-B1F2-A97B0341A0F4}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

@@ -12,7 +12,6 @@ namespace BrainrotApi.Infrastructure.Controller;
 ///     控制器名与路由前缀保持一致：UserController ↔ <c>api/user</c>。
 ///     这里只做路由与参数传递，不写任何业务逻辑；校验、会话、cookie、响应组装都在 Service 里。
 /// </remarks>
-/// <param name="service">会话服务</param>
 [ApiController]
 [Route("api/infra/user")]
 public class UserController(AuthSessionService service)

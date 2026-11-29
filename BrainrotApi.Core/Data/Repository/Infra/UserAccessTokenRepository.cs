@@ -62,4 +62,28 @@ public class UserAccessTokenRepository(SqlSugarClient db) : RepositoryBase<UserA
             .Where(token => token.UserId == userId)
             .CountAsync();
     }
+    /// <summary>
+    ///     分批删除已过期的访问令牌，避免一次锁太多行
+    /// </summary>
+    /// <param name="before">过期时间早于该秒数的令牌可删，0 表示永不过期的令牌不参与</param>
+    /// <param name="batchSize">单批删除条数</param>
+    /// <returns>累计删除条数</returns>
+    public async Task<int> DeleteExpiredAsync(long before, int batchSize)
+    {
+        var total = 0;
+        while (true)
+        {
+            var ids = await Db.Queryable<UserAccessTokenEntity>()
+                .Where(token => token.ExpiresAt > 0 && token.ExpiresAt < before)
+                .OrderBy(token => token.Id)
+                .Take(batchSize)
+                .Select(token => token.Id)
+                .ToListAsync();
+            if (ids.Count == 0) return total;
+
+            total += await Db.Deleteable<UserAccessTokenEntity>()
+                .Where(token => ids.Contains(token.Id))
+                .ExecuteCommandAsync();
+        }
+    }
 }

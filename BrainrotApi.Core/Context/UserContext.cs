@@ -6,7 +6,6 @@ namespace BrainrotApi.Core.Context;
 /// <summary>
 ///     用户上下文，由认证过滤器在鉴权阶段填充
 /// </summary>
-/// <param name="httpContextAccessor">HTTP 上下文访问器</param>
 public class UserContext(IHttpContextAccessor httpContextAccessor)
 {
     private IDictionary<object, object?>? Items => httpContextAccessor.HttpContext?.Items;

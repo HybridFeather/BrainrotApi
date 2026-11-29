@@ -10,7 +10,6 @@ namespace BrainrotApi.Core.Data.Repository.Infra;
 /// <remarks>
 ///     对应 new-api: model/user_session.go。暂未实现缓存层，每次都走数据库。
 /// </remarks>
-/// <param name="db">数据库客户端</param>
 public class UserSessionRepository(SqlSugarClient db)
 {
     /// <summary>

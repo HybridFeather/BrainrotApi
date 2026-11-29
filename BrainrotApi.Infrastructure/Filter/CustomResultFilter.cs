@@ -12,7 +12,6 @@ namespace BrainrotApi.Infrastructure.Filter;
 ///     只包装成功响应。已经封装过的（参数校验失败）与非 200 的响应
 ///     （认证失败、禁止访问等）原样放行，避免被伪装成 200 成功。
 /// </remarks>
-/// <param name="logger">日志器</param>
 public class CustomResultFilter(ILogger<CustomResultFilter> logger) : IAsyncResultFilter
 {
     /// <summary>

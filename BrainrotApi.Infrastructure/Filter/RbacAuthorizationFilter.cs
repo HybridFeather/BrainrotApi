@@ -12,7 +12,6 @@ namespace BrainrotApi.Infrastructure.Filter;
 ///     它依赖认证过滤器先写入的用户标识，因此必须与 <see cref="UserAuthFilter" /> 等成对挂载，
 ///     并且 <see cref="Order" /> 要大于认证过滤器的值。
 /// </remarks>
-/// <param name="logger">日志器</param>
 public class RbacAuthorizationFilter(ILogger<RbacAuthorizationFilter> logger)
     : IAsyncAuthorizationFilter, IOrderedFilter
 {

@@ -15,9 +15,6 @@ namespace BrainrotApi.Infrastructure.Filter;
 ///     只负责"认出是谁"：解析令牌 → 校验会话 → 用户状态 → 写入上下文。
 ///     **不做任何授权判定**——"能不能访问这个接口"由 <see cref="RbacAuthorizationFilter" /> 承担。
 /// </remarks>
-/// <param name="logger">日志器</param>
-/// <param name="jwtService">令牌解析</param>
-/// <param name="authSessionService">会话校验</param>
 public class AuthenticateFilter(
     ILogger<AuthenticateFilter> logger,
     JwtService jwtService,

@@ -14,7 +14,7 @@ namespace BrainrotApi.Infrastructure.Controller;
 /// </remarks>
 /// <param name="authSessionService">会话服务</param>
 [ApiController]
-[Route("api/user")]
+[Route("api/infra/user")]
 public class UserController(AuthSessionService authSessionService)
 {
     /// <summary>

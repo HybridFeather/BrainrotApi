@@ -14,7 +14,6 @@ namespace BrainrotApi.Infrastructure.Filter;
 ///     做成实例服务而不是静态方法，是为了后续接入日志与多语言时不改动调用方：
 ///     文案要本地化时，在这里补一个 <c>IStringLocalizer</c> 依赖即可。
 /// </remarks>
-/// <param name="logger">日志器</param>
 public class ModelStateResponseFactory(ILogger<ModelStateResponseFactory> logger)
 {
     /// <summary>

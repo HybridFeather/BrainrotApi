@@ -9,7 +9,6 @@ namespace BrainrotApi.Infrastructure.Filter;
 /// <summary>
 ///     自定义异常过滤器：把未处理异常统一转成 BaseResponse
 /// </summary>
-/// <param name="logger">日志器</param>
 public class CustomExceptionFilter(ILogger<CustomExceptionFilter> logger) : IAsyncExceptionFilter
 {
     /// <summary>

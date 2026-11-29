@@ -16,8 +16,6 @@ namespace BrainrotApi.Infrastructure.Service.Infra;
 ///     令牌只是把会话标识与两个版本号带到服务端的载体，真正的判定在 <see cref="AuthSessionService" />。
 ///     签名密钥由 <see cref="AuthOptions.SessionSecret" /> 经 HMAC 派生，不单独配置密钥。
 /// </remarks>
-/// <param name="authOptions">认证配置</param>
-/// <param name="jwtOptions">令牌格式配置</param>
 public class JwtService(IOptions<AuthOptions> authOptions, IOptions<JwtConfig> jwtOptions)
 {
     private const string SessionIdClaim = "sid";

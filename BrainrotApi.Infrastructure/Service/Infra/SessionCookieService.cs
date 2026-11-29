@@ -13,7 +13,6 @@ namespace BrainrotApi.Infrastructure.Service.Infra;
 ///     两个 cookie 必须同时写、同时清，否则前端会靠猜来判断是否还有会话。
 ///     有 HTTP 副作用且依赖配置，因此是服务而不是 Util。
 /// </remarks>
-/// <param name="authOptions">认证配置，决定 cookie 的 Secure 标志与作用范围</param>
 public class SessionCookieService(IOptions<AuthOptions> authOptions)
 {
     /// <summary>

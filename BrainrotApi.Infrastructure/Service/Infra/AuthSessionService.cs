@@ -20,13 +20,6 @@ namespace BrainrotApi.Infrastructure.Service.Infra;
 ///     这里只实现"签发 / 校验 / 全量吊销"，刷新令牌轮换（previous_refresh_hash）暂未实现，
 ///     相关列已映射但不会被写入。
 /// </remarks>
-/// <param name="userRepository">用户查询</param>
-/// <param name="userSessionRepository">会话读写</param>
-/// <param name="jwtService">访问令牌签发</param>
-/// <param name="authOptions">认证配置</param>
-/// <param name="logger">日志器</param>
-/// <param name="httpContextAccessor">HTTP 上下文，用于取登录来源与写会话 cookie</param>
-/// <param name="sessionCookieService">会话 cookie 读写</param>
 public class AuthSessionService(
     UserRepository userRepository,
     UserSessionRepository userSessionRepository,

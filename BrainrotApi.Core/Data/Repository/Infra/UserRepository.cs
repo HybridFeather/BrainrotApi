@@ -9,7 +9,6 @@ namespace BrainrotApi.Core.Data.Repository.Infra;
 /// <remarks>
 ///     对应 new-api: model/user.go 的查询部分。这里只放置鉴权链路需要的方法。
 /// </remarks>
-/// <param name="db">数据库客户端</param>
 public class UserRepository(SqlSugarClient db)
 {
     /// <summary>

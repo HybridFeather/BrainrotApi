@@ -10,7 +10,7 @@ namespace BrainrotApi.Core.Data.Entity.Infra;
 ///     对应 new-api: model/user_session.go 的 <c>UserSession</c>。
 ///     登录态的权威来源就是这张表；JWT 只是把 <c>Sid</c> 与两个版本号带到服务端的载体。
 /// </remarks>
-[SugarTable("user_sessions")]
+[SugarTable("infra_user_sessions")]
 public class UserSessionEntity
 {
     /// <summary>

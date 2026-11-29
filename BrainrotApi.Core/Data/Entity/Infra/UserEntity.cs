@@ -10,7 +10,7 @@ namespace BrainrotApi.Core.Data.Entity.Infra;
 ///     对应 new-api: model/user.go 的 <c>User</c>。<c>group</c> 是 PostgreSQL 保留字，
 ///     且鉴权链路不需要它，因此暂不映射。
 /// </remarks>
-[SugarTable("users")]
+[SugarTable("infra_users")]
 public class UserEntity
 {
     /// <summary>

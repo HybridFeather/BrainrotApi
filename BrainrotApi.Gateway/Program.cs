@@ -47,6 +47,22 @@ public class Program
     private static void RegisterServices(IServiceCollection services)
     {
         // 转发服务按请求存活：后续要持有请求级的上下文（渠道、用量、日志标识）
+        services.AddScoped<AlphaService>();
+        services.AddScoped<AudioService>();
         services.AddScoped<ChatService>();
+        services.AddScoped<CompletionsService>();
+        services.AddScoped<EditsService>();
+        services.AddScoped<EmbeddingsService>();
+        services.AddScoped<EnginesService>();
+        services.AddScoped<FilesService>();
+        services.AddScoped<FineTunesService>();
+        services.AddScoped<ImagesService>();
+        services.AddScoped<MessagesService>();
+        services.AddScoped<ModelsService>();
+        services.AddScoped<ModerationsService>();
+        services.AddScoped<RealtimeService>();
+        services.AddScoped<RerankService>();
+        services.AddScoped<ResponsesService>();
+        services.AddScoped<ToolsService>();
     }
 }

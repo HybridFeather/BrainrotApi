@@ -82,4 +82,94 @@ public class UserSessionRepository(SqlSugarClient db)
             .Where(session => session.UserId == userId && session.RevokedAt == 0)
             .ExecuteCommandAsync();
     }
+    /// <summary>
+    ///     统计指定时间之后创建的会话数，不区分用户，供签发频率告警使用
+    /// </summary>
+    /// <param name="createdAfter">起始 Unix 秒</param>
+    /// <returns>会话数量</returns>
+    public async Task<int> CountCreatedAfterAsync(long createdAfter)
+    {
+        return await db.Queryable<UserSessionEntity>()
+            .Where(session => session.CreatedAt > createdAfter)
+            .CountAsync();
+    }
+
+    /// <summary>
+    ///     扫描可清理的过期会话，一次最多取 <paramref name="limit" /> 条
+    /// </summary>
+    /// <param name="expiredBefore">过期时间早于该值</param>
+    /// <param name="issuanceCutoff">创建时间不晚于该值，避免删掉刚签发就过期的会话</param>
+    /// <param name="revokedBefore">已吊销会话的吊销时间早于该值才可删</param>
+    /// <param name="limit">单次扫描上限</param>
+    /// <returns>会话标识列表</returns>
+    public async Task<List<string>> ListExpiredSidsAsync(
+        long expiredBefore, long issuanceCutoff, long revokedBefore, int limit)
+    {
+        return await db.Queryable<UserSessionEntity>()
+            .Where(session => session.ExpiresAt < expiredBefore
+                              && session.CreatedAt <= issuanceCutoff
+                              && (session.Status != UserSessionStatus.Revoked || session.RevokedAt <= 0 || session.RevokedAt < revokedBefore))
+            .OrderBy(session => session.ExpiresAt)
+            .Take(limit)
+            .Select(session => session.Sid)
+            .ToListAsync();
+    }
+
+    /// <summary>
+    ///     按标识批量删除过期会话，条件与扫描一致，避免误删并发中被刷新的行
+    /// </summary>
+    /// <param name="sids">会话标识列表</param>
+    /// <param name="expiredBefore">过期时间早于该值</param>
+    /// <param name="issuanceCutoff">创建时间不晚于该值</param>
+    /// <param name="revokedBefore">已吊销会话的吊销时间早于该值</param>
+    /// <returns>受影响行数</returns>
+    public async Task<int> DeleteExpiredByIdsAsync(
+        List<string> sids, long expiredBefore, long issuanceCutoff, long revokedBefore)
+    {
+        return await db.Deleteable<UserSessionEntity>()
+            .Where(session => sids.Contains(session.Sid)
+                              && session.ExpiresAt < expiredBefore
+                              && session.CreatedAt <= issuanceCutoff
+                              && (session.Status != UserSessionStatus.Revoked || session.RevokedAt <= 0 || session.RevokedAt < revokedBefore))
+            .ExecuteCommandAsync();
+    }
+
+    /// <summary>
+    ///     扫描超过保留窗口的已吊销会话
+    /// </summary>
+    /// <param name="revokedBefore">吊销时间早于该值</param>
+    /// <param name="issuanceCutoff">创建时间不晚于该值</param>
+    /// <param name="revokedStatus">已吊销状态的取值</param>
+    /// <param name="limit">单次扫描上限</param>
+    /// <returns>会话标识列表</returns>
+    public async Task<List<string>> ListRevokedSidsAsync(
+        long revokedBefore, long issuanceCutoff, string revokedStatus, int limit)
+    {
+        return await db.Queryable<UserSessionEntity>()
+            .Where(session => session.Status == revokedStatus
+                              && session.RevokedAt > 0
+                              && session.RevokedAt < revokedBefore
+                              && session.CreatedAt <= issuanceCutoff)
+            .OrderBy(session => session.RevokedAt)
+            .Take(limit)
+            .Select(session => session.Sid)
+            .ToListAsync();
+    }
+
+    /// <summary>
+    ///     按标识批量删除已吊销会话
+    /// </summary>
+    /// <param name="sids">会话标识列表</param>
+    /// <param name="revokedBefore">吊销时间早于该值</param>
+    /// <param name="issuanceCutoff">创建时间不晚于该值</param>
+    /// <returns>受影响行数</returns>
+    public async Task<int> DeleteRevokedByIdsAsync(List<string> sids, long revokedBefore, long issuanceCutoff)
+    {
+        return await db.Deleteable<UserSessionEntity>()
+            .Where(session => sids.Contains(session.Sid)
+                              && session.RevokedAt > 0
+                              && session.RevokedAt < revokedBefore
+                              && session.CreatedAt <= issuanceCutoff)
+            .ExecuteCommandAsync();
+    }
 }

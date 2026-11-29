@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using BrainrotApi.Core.Context;
 using BrainrotApi.Core.Data.Repository.Gateway;
+using BrainrotApi.Core.Setting;
 using BrainrotApi.Gateway.Object.DataTransfer.Gateway;
 using Microsoft.Extensions.Logging;
 
@@ -11,18 +12,16 @@ namespace BrainrotApi.Gateway.Service.Gateway;
 /// </summary>
 /// <remarks>
 ///     对应 new-api: controller/model.go 的 <c>ListModels</c> 与 <c>RetrieveModel</c>。
-///     核心只有一条 SQL：按当前请求生效的分组，取出启用渠道提供的去重模型名。
+///     核心是一条 SQL 加一道过滤：按当前分组取出启用渠道提供的去重模型名，
+///     再按是否配置了计费价格筛掉一批。
 ///     <para>
-///         尚未实现的三道过滤：令牌的模型白名单、未配置计费价格的模型过滤、按渠道类型推导 <c>owned_by</c>。
-///         前两项依赖全局设置，第三项需要读渠道表。
-///     </para>
-///     <para>
-///         协议分支也还没做：上游会按请求头判断是 OpenAI、Anthropic 还是 Gemini 客户端，
-///         分别输出三种不同形状；当前只输出 OpenAI 格式。
+///         尚未实现：令牌的模型白名单（依赖令牌 <c>model_limits</c> 解析）、
+///         按渠道类型推导 <c>owned_by</c>、Anthropic 与 Gemini 两种响应格式。
 ///     </para>
 /// </remarks>
 public class ModelsService(
     AbilityRepository abilityRepository,
+    OptionService optionService,
     GatewayContext gatewayContext,
     ILogger<ModelsService> logger)
 {
@@ -42,6 +41,18 @@ public class ModelsService(
         }
 
         var modelNames = await abilityRepository.GetEnabledModelsByGroupAsync(group);
+
+        var options = optionService.Current;
+
+        // 自用模式下不筛：自建自用时不必为每个模型都填价格
+        if (!options.Operation.SelfUseModeEnabled)
+        {
+            var before = modelNames.Count;
+            modelNames = modelNames.Where(name => ModelBilling.HasBillingConfig(options.Ratio, name)).ToList();
+
+            if (before != modelNames.Count)
+                logger.LogDebug("按计费配置过滤模型：{Before} → {After}", before, modelNames.Count);
+        }
 
         return new OpenAiModelListResponse
         {

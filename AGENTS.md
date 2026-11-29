@@ -50,9 +50,11 @@ BrainrotApi.Core/Data/
 ```
 BrainrotApi.Infrastructure/Service/
 ├── Infra/              管理后台的服务：AuthSessionService、JwtService
-│   └── BackgroundService/   管理后台的常驻任务：AuthCleanupBackgroundService
+│   └── Background/     管理后台的常驻任务：AuthCleanupService
 └── Gateway/            中转服务的服务
 ```
+
+- 常驻任务放 `Service/{域}/Background/`，继承 `BackgroundService`。**目录不要叫 `BackgroundService`**：命名空间与基类同名会遮蔽类型，基类必须全限定才能用。
 
 - 业务域目录名固定为 `Infra`（管理后台）与 `Gateway`（中转），与两个宿主一一对应，也与 Go 的表名前缀一致：`infra_` → `Infra/`，`gateway_` → `Gateway/`。无前缀的四张表按语义定：`logs`、`subscription_plans` 归 `Gateway`（转发与计费），`casbin_rule`、`authz_roles` 归 `Infra`（权限）。新增业务时先判断它属于哪一边，再决定落哪个目录，不要新建第三类域。
 - 命名空间跟着目录走：`BrainrotApi.Core.Data.Entity.Infra`、`BrainrotApi.Core.Data.Repository.Infra`、`BrainrotApi.Infrastructure.Service.Infra`。

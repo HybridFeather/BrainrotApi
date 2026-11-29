@@ -1,6 +1,0 @@
-@Brainrot.Gateway_HostAddress = http://localhost:5153
-
-GET {{Brainrot.Gateway_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###

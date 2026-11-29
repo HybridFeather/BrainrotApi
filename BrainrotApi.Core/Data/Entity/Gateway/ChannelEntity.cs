@@ -34,7 +34,7 @@ public record ChannelEntity
     /// <summary>
     ///     OpenAI 组织标识，转发时作为 OpenAI-Organization 请求头发送
     /// </summary>
-    [SugarColumn(ColumnName = "openai_organization", IsNullable = true)]
+    [SugarColumn(ColumnName = "open_ai_organization", IsNullable = true)]
     public string OpenAIOrganization { get; init; } = string.Empty;
 
     /// <summary>

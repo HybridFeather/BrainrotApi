@@ -98,7 +98,8 @@ BrainrotApi.Infrastructure/Service/
 - 集合初始化优先用集合表达式 `[]`，目标类型明确时用 `new()`。
 - 单语句分支可以不写大括号，与参照项目保持一致；出现续行或嵌套时必须补大括号。
 - I/O 一律使用异步 API；新代码避免 `.Result`、`.Wait()` 等同步阻塞。正确处理 null，不用大量 `!` 掩盖可空问题。
-- 中文 XML 文档注释不是可选项：公开类型、公开方法都要有 `<summary>`，参数用 `<param>`。日志文案与异常消息用中文。
+- 中文 XML 文档注释不是可选项：公开类型与公开方法都要有 `<summary>`。日志文案与异常消息用中文。
+- **类注释里不写构造函数参数的 `<param>`**。类型有七八个注入依赖时逐个写说明会把注释撑得很长，而构造函数签名本身已经说明了它依赖什么。普通方法的参数仍用 `<param>`。
 - **`Core` 不提供依赖注入扩展方法**。两个宿主启动时需要装配的东西并不一致（管理后台要过滤器与后台服务，中转服务要转发管线与限流），所以各自的 `Program.cs` 自己注册，沿用 `RegisterServices` / `RegisterRepositories` 这类私有静态方法分组。`Core` 只放类型与静态工具，不提供 `AddCore()` 之类的统一入口。
 - 生命周期约定：业务与仓储 `Scoped`，缓存与上游客户端 `Singleton`。新增注册时明确说明选这个生命周期的理由。
 - 配置一律用强类型 Options 绑定：`AddOptions<T>().BindConfiguration("节点")`，类型定义在 `Core` 中（如 `JwtConfig`）。**不要**用 `configuration["Jwt:Key"]` 这种字符串索引。必需的键用 `Validate` + `ValidateOnStart` 在启动期失败，不留到运行期。

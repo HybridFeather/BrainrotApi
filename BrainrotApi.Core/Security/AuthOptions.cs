@@ -34,6 +34,21 @@ public class AuthOptions
     ///     会话 cookie 是否只在 HTTPS 下发送；本地开发默认关闭
     /// </summary>
     public bool SessionCookieSecure { get; init; }
+
+    /// <summary>
+    ///     已吊销会话的保留天数，过了这个窗口才会被清理任务删除
+    /// </summary>
+    public int UserSessionRevokedRetentionDays { get; init; } = 7;
+
+    /// <summary>
+    ///     一小时内签发会话数的告警阈值，超过只记日志，不阻断
+    /// </summary>
+    public int UserSessionHourlyAlertThreshold { get; init; } = 5000;
+
+    /// <summary>
+    ///     当前节点是否为主节点；只有主节点执行认证产物的定期清理
+    /// </summary>
+    public bool IsMasterNode { get; init; } = true;
 }
 
 /// <summary>

@@ -1,10 +1,16 @@
+using BrainrotApi.Gateway.Service.Gateway;
+
 namespace BrainrotApi.Gateway;
 
 /// <summary>
 ///     中转服务的启动入口
 /// </summary>
 /// <remarks>
-///     目前只有骨架：<c>/v1/*</c> 转发管线、渠道选择与计费都还没接入。
+///     目前只有一条链路：<c>POST /v1/chat/completions</c>，且服务内还没有真实转发。
+///     渠道选择、上游调用、用量换算与消费日志都还没接入。
+///     <para>
+///     <c>/v1</c> 面走上游契约，**不注册**管理面的 <c>BaseResponse</c> 包装与异常兜底过滤器。
+///     </para>
 /// </remarks>
 public class Program
 {
@@ -17,6 +23,9 @@ public class Program
         var builder = WebApplication.CreateBuilder(args);
 
         builder.Services.AddOpenApi();
+        builder.Services.AddControllers();
+
+        RegisterServices(builder.Services);
 
         var app = builder.Build();
 
@@ -26,7 +35,18 @@ public class Program
         }
 
         app.UseHttpsRedirection();
+        app.MapControllers();
 
         app.Run();
+    }
+
+    /// <summary>
+    ///     注册网关自己的业务服务
+    /// </summary>
+    /// <param name="services">服务容器</param>
+    private static void RegisterServices(IServiceCollection services)
+    {
+        // 转发服务按请求存活：后续要持有请求级的上下文（渠道、用量、日志标识）
+        services.AddScoped<ChatCompletionService>();
     }
 }

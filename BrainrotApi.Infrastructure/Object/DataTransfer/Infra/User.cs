@@ -13,7 +13,7 @@ namespace BrainrotApi.Infrastructure.Object.DataTransfer.Infra;
 ///     校验特性由 <c>InvalidModelStateResponseFactory</c> 接管，失败时返回
 ///     <c>{ success: false, message: "..." }</c> 与 HTTP 400。
 /// </remarks>
-public class LoginRequest
+public record LoginRequest
 {
     /// <summary>
     ///     用户名，也允许填邮箱
@@ -37,7 +37,7 @@ public class LoginRequest
 /// <remarks>
 ///     对应 new-api: controller/user.go 的 <c>writeLoginResponse</c> 里的 <c>data</c> 体。
 /// </remarks>
-public class LoginResponse
+public record LoginResponse
 {
     /// <summary>
     ///     访问令牌
@@ -73,7 +73,7 @@ public class LoginResponse
 /// <summary>
 ///     会话信息，随登录响应下发
 /// </summary>
-public class SessionResponse
+public record SessionResponse
 {
     /// <summary>
     ///     会话标识
@@ -131,7 +131,7 @@ public class SessionResponse
 ///     对应 new-api: controller/user.go 的 <c>buildSelfUserData</c>，只取已映射的字段。
 ///     暂未包含 <c>permissions</c> / <c>sidebar_modules</c>：菜单与角色表尚未接入。
 /// </remarks>
-public class UserResponse
+public record UserResponse
 {
     /// <summary>
     ///     用户 id

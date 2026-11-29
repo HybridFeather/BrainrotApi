@@ -5,7 +5,7 @@ namespace BrainrotApi.Infrastructure.Object.DataTransfer;
 /// <summary>
 ///     统一响应结构，由 CustomResultFilter 包装，控制器不得自行封装
 /// </summary>
-public class BaseResponse<T>
+public record BaseResponse<T>
 {
     /// <summary>
     ///     是否成功

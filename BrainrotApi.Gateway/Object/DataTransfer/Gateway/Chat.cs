@@ -18,7 +18,7 @@ namespace BrainrotApi.Gateway.Object.DataTransfer.Gateway;
 ///         这里只保留第一条链路要用的部分，其余等接入时再补。
 ///     </para>
 /// </remarks>
-public class ChatRequest
+public record ChatRequest
 {
     /// <summary>
     ///     模型名，可能带分组或渠道前缀，需要经过模型映射后才会落到上游
@@ -84,7 +84,7 @@ public class ChatRequest
 /// <summary>
 ///     一条对话消息
 /// </summary>
-public class ChatMessage
+public record ChatMessage
 {
     /// <summary>
     ///     角色：system / user / assistant / tool
@@ -111,7 +111,7 @@ public class ChatMessage
 ///     对应 new-api: relaykit/dto 的 <c>OpenAITextResponse</c>。
 ///     <c>/v1</c> 面**不套** <c>BaseResponse</c> 外壳，成功与错误都按上游形状原样返回。
 /// </remarks>
-public class ChatResponse
+public record ChatResponse
 {
     /// <summary>
     ///     响应标识，形如 <c>chatcmpl-...</c>
@@ -154,7 +154,7 @@ public class ChatResponse
 /// <summary>
 ///     一个候选结果
 /// </summary>
-public class ChatChoice
+public record ChatChoice
 {
     /// <summary>
     ///     序号，从 0 开始
@@ -182,7 +182,7 @@ public class ChatChoice
 /// <remarks>
 ///     计费完全依赖这三个值，不要在这里做任何"估算"或"取整"。
 /// </remarks>
-public class ChatUsage
+public record ChatUsage
 {
     /// <summary>
     ///     输入 token 数

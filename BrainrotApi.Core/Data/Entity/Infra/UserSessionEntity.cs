@@ -11,7 +11,7 @@ namespace BrainrotApi.Core.Data.Entity.Infra;
 ///     登录态的权威来源就是这张表；JWT 只是把 <c>Sid</c> 与两个版本号带到服务端的载体。
 /// </remarks>
 [SugarTable("infra_user_sessions")]
-public class UserSessionEntity
+public record UserSessionEntity
 {
     /// <summary>
     ///     会话标识，随机 UUID，同时也是 JWT 里的 sid 声明

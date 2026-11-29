@@ -11,7 +11,7 @@ namespace BrainrotApi.Core.Data.Entity.Gateway;
 ///     不是表列，未映射。
 /// </remarks>
 [SugarTable("gateway_vendors")]
-public class VendorEntity
+public record VendorEntity
 {
     /// <summary>
     ///     主键

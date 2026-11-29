@@ -10,7 +10,7 @@ namespace BrainrotApi.Core.Data.Entity.Infra;
 ///     两条唯一索引分别保证"每个用户在每个提供方上只绑一个账号"和"每个提供方侧账号只能属于一个用户"。
 /// </remarks>
 [SugarTable("infra_user_oauth_bindings")]
-public class UserOAuthBindingEntity
+public record UserOAuthBindingEntity
 {
     /// <summary>
     ///     主键

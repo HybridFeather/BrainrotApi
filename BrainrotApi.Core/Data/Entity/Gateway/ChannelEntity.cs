@@ -11,7 +11,7 @@ namespace BrainrotApi.Core.Data.Entity.Gateway;
 ///     Go 里标了 <c>gorm:"-"</c> 的 <c>Keys</c> 与 <c>BalanceDetail</c> 是运行时缓存，不是表列，未映射。
 /// </remarks>
 [SugarTable("gateway_channels")]
-public class ChannelEntity
+public record ChannelEntity
 {
     /// <summary>
     ///     主键

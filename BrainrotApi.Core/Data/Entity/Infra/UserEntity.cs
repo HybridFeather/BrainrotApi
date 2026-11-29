@@ -11,7 +11,7 @@ namespace BrainrotApi.Core.Data.Entity.Infra;
 ///     且鉴权链路不需要它，因此暂不映射。
 /// </remarks>
 [SugarTable("infra_users")]
-public class UserEntity
+public record UserEntity
 {
     /// <summary>
     ///     主键

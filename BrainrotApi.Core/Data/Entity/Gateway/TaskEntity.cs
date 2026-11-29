@@ -12,7 +12,7 @@ namespace BrainrotApi.Core.Data.Entity.Gateway;
 ///     不是数据库列，因此不映射。
 /// </remarks>
 [SugarTable("gateway_tasks")]
-public class TaskEntity
+public record TaskEntity
 {
     /// <summary>
     ///     主键

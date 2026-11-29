@@ -10,7 +10,7 @@ namespace BrainrotApi.Core.Data.Entity.Infra;
 ///     库里只存流程令牌的 HMAC，原文不落库；<c>token_hash</c> 上的唯一索引同时用来原子地拒绝重放。
 /// </remarks>
 [SugarTable("infra_auth_flows")]
-public class AuthFlowEntity
+public record AuthFlowEntity
 {
     /// <summary>
     ///     主键

@@ -11,7 +11,7 @@ namespace BrainrotApi.Core.Data.Entity.Infra;
 ///     前者是 gjson 路径，后者是 JSON 策略文本。启用状态没有周期性重载，改动靠同步主题广播。
 /// </remarks>
 [SugarTable("infra_custom_oauth_providers")]
-public class CustomOAuthProviderEntity
+public record CustomOAuthProviderEntity
 {
     /// <summary>
     ///     主键

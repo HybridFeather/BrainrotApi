@@ -10,7 +10,7 @@ namespace BrainrotApi.Core.Data.Entity.Gateway;
 ///     会按数据库方言落成 longtext／text，本项目只接 PostgreSQL，因此都按 text 映射。
 /// </remarks>
 [SugarTable("gateway_task_plugins")]
-public class TaskPluginEntity
+public record TaskPluginEntity
 {
     /// <summary>
     ///     主键

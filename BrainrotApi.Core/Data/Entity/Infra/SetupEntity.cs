@@ -9,7 +9,7 @@ namespace BrainrotApi.Core.Data.Entity.Infra;
 ///     对应 new-api: model/setup.go 的 <c>Setup</c>。读不到任何行即表示系统尚未初始化。
 /// </remarks>
 [SugarTable("infra_setups")]
-public class SetupEntity
+public record SetupEntity
 {
     /// <summary>
     ///     主键

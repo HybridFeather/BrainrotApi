@@ -10,7 +10,7 @@ namespace BrainrotApi.Core.Data.Entity.Gateway;
 ///     <c>TableName()</c> 方法，表名按 GORM 默认蛇形复数命名，即 <c>subscription_plans</c>。
 /// </remarks>
 [SugarTable("subscription_plans")]
-public class SubscriptionPlanEntity
+public record SubscriptionPlanEntity
 {
     /// <summary>
     ///     主键

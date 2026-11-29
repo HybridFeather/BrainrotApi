@@ -10,7 +10,7 @@ namespace BrainrotApi.Core.Data.Entity.Gateway;
 ///     小时、分组、令牌、渠道、节点八元组在内存里累加，再由后台任务合并进库。
 /// </remarks>
 [SugarTable("gateway_quota_data")]
-public class QuotaDataEntity
+public record QuotaDataEntity
 {
     /// <summary>
     ///     主键

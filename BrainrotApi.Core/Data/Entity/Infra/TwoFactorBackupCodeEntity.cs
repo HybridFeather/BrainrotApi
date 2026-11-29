@@ -10,7 +10,7 @@ namespace BrainrotApi.Core.Data.Entity.Infra;
 ///     备用码原文只在生成时返回一次；校验通过后把 <c>is_used</c> 置真并用条件更新挡住并发重复使用。
 /// </remarks>
 [SugarTable("infra_two_factor_backup_codes")]
-public class TwoFactorBackupCodeEntity
+public record TwoFactorBackupCodeEntity
 {
     /// <summary>
     ///     主键

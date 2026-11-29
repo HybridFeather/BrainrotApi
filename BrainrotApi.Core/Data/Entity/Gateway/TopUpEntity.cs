@@ -11,7 +11,7 @@ namespace BrainrotApi.Core.Data.Entity.Gateway;
 ///     订阅订单完成时也会在该表落一条对应的充值记录。
 /// </remarks>
 [SugarTable("gateway_top_ups")]
-public class TopUpEntity
+public record TopUpEntity
 {
     /// <summary>
     ///     主键

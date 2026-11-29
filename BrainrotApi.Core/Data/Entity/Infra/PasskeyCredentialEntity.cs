@@ -11,7 +11,7 @@ namespace BrainrotApi.Core.Data.Entity.Infra;
 ///     注册身份字段在断言路径上不可变。
 /// </remarks>
 [SugarTable("infra_passkey_credentials")]
-public class PasskeyCredentialEntity
+public record PasskeyCredentialEntity
 {
     /// <summary>
     ///     主键

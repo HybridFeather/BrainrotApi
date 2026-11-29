@@ -10,7 +10,7 @@ namespace BrainrotApi.Core.Data.Entity.Infra;
 ///     指纹同时充当审计记录里的 token_ref；令牌的授权范围以 JSON 文本存放在 <c>scopes</c> 列。
 /// </remarks>
 [SugarTable("infra_user_access_tokens")]
-public class UserAccessTokenEntity
+public record UserAccessTokenEntity
 {
     /// <summary>
     ///     主键

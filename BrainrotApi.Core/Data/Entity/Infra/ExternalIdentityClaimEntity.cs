@@ -10,7 +10,7 @@ namespace BrainrotApi.Core.Data.Entity.Infra;
 ///     两条唯一索引让"提供方身份"和"用户在提供方上的名额"各自单主，不依赖先查后写的竞态序列。
 /// </remarks>
 [SugarTable("infra_external_identity_claims")]
-public class ExternalIdentityClaimEntity
+public record ExternalIdentityClaimEntity
 {
     /// <summary>
     ///     主键

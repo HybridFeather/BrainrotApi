@@ -11,7 +11,7 @@ namespace BrainrotApi.Core.Data.Entity.Infra;
 ///     <c>locked_until</c> 到期后其他节点可以直接抢占，靠更新时带 <c>locked_until &lt; 当前时间</c> 的条件保证只有一个赢家。
 /// </remarks>
 [SugarTable("infra_system_task_locks")]
-public class SystemTaskLockEntity
+public record SystemTaskLockEntity
 {
     /// <summary>
     ///     任务类型，同时是主键，因此一种类型只能存在一把锁

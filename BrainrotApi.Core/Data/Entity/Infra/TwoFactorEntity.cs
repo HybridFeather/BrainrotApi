@@ -10,7 +10,7 @@ namespace BrainrotApi.Core.Data.Entity.Infra;
 ///     <c>secret</c> 是不返回给前端的 TOTP 密钥；一行存在但 <c>is_enabled</c> 为假表示配置未完成。
 /// </remarks>
 [SugarTable("infra_two_factors")]
-public class TwoFactorEntity
+public record TwoFactorEntity
 {
     /// <summary>
     ///     主键

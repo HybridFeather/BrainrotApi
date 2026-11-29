@@ -16,7 +16,7 @@ namespace BrainrotApi.Core.Data.Entity.Infra;
 ///     </para>
 /// </remarks>
 [SugarTable("infra_roles")]
-public class RoleEntity
+public record RoleEntity
 {
     /// <summary>
     ///     主键

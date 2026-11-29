@@ -10,7 +10,7 @@ namespace BrainrotApi.Core.Data.Entity.Infra;
 ///     <c>key</c> 是 PostgreSQL 保留字，写查询条件时依赖 SqlSugar 给标识符加引号。
 /// </remarks>
 [SugarTable("infra_options")]
-public class OptionEntity
+public record OptionEntity
 {
     /// <summary>
     ///     配置项名称，全局唯一，例如 <c>SystemName</c>、<c>ModelRatio</c>

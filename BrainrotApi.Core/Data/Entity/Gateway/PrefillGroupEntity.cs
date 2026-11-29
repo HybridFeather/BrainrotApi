@@ -11,7 +11,7 @@ namespace BrainrotApi.Core.Data.Entity.Gateway;
 ///     <c>Items</c> 在 Go 里是自定义 JSON 类型 <c>JSONValue</c>，这里按 JSON 文本映射。
 /// </remarks>
 [SugarTable("gateway_prefill_groups")]
-public class PrefillGroupEntity
+public record PrefillGroupEntity
 {
     /// <summary>
     ///     主键

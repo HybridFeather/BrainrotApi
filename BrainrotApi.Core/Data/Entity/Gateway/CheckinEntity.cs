@@ -11,7 +11,7 @@ namespace BrainrotApi.Core.Data.Entity.Gateway;
 ///     同文件里的 <c>CheckinRecord</c> 只是接口返回体，不落库，因此不映射。
 /// </remarks>
 [SugarTable("gateway_checkins")]
-public class CheckinEntity
+public record CheckinEntity
 {
     /// <summary>
     ///     主键

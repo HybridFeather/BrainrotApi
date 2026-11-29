@@ -12,7 +12,7 @@ namespace BrainrotApi.Core.Data.Entity.Gateway;
 ///     只存请求元数据，不存 URL、查询串、凭证以及请求响应体；表的保留策略独立于消费日志，不参与其清理与 TTL。
 /// </remarks>
 [SugarTable("gateway_audit_logs")]
-public class AuditLogEntity
+public record AuditLogEntity
 {
     /// <summary>
     ///     主键

@@ -10,7 +10,7 @@ namespace BrainrotApi.Core.Data.Entity.Gateway;
 ///     由渠道的模型清单与分组展开而来，路由选渠道时以本表为准。
 /// </remarks>
 [SugarTable("gateway_abilities")]
-public class AbilityEntity
+public record AbilityEntity
 {
     /// <summary>
     ///     用户分组名，与模型名、渠道 id 一起构成联合主键

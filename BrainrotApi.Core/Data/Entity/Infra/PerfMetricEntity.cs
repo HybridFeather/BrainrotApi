@@ -10,7 +10,7 @@ namespace BrainrotApi.Core.Data.Entity.Infra;
 ///     写入走冲突即累加，因此表里只存累加值，不存单次采样。
 /// </remarks>
 [SugarTable("infra_perf_metrics")]
-public class PerfMetricEntity
+public record PerfMetricEntity
 {
     /// <summary>
     ///     主键

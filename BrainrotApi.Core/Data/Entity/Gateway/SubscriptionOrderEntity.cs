@@ -10,7 +10,7 @@ namespace BrainrotApi.Core.Data.Entity.Gateway;
 ///     model/table_names.go 的 <c>TableGatewaySubscriptionOrders</c>。
 /// </remarks>
 [SugarTable("gateway_subscription_orders")]
-public class SubscriptionOrderEntity
+public record SubscriptionOrderEntity
 {
     /// <summary>
     ///     主键

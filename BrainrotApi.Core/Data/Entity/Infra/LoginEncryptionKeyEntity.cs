@@ -10,7 +10,7 @@ namespace BrainrotApi.Core.Data.Entity.Infra;
 ///     刻意与管理员可见的配置项分开存放，多个副本通过槽位唯一索引收敛到同一把密钥。
 /// </remarks>
 [SugarTable("infra_login_encryption_keys")]
-public class LoginEncryptionKeyEntity
+public record LoginEncryptionKeyEntity
 {
     /// <summary>
     ///     主键

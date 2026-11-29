@@ -9,7 +9,7 @@ namespace BrainrotApi.Core.Data.Entity.Gateway;
 ///     对应 new-api: model/log.go 的 <c>Log</c>。
 /// </remarks>
 [SugarTable("logs")]
-public class LogEntity
+public record LogEntity
 {
     /// <summary>
     ///     主键

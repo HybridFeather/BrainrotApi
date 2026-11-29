@@ -10,7 +10,7 @@ namespace BrainrotApi.Core.Data.Entity.Gateway;
 ///     结构体，不落表，因此不生成实体。
 /// </remarks>
 [SugarTable("gateway_midjourneys")]
-public class MidjourneyEntity
+public record MidjourneyEntity
 {
     /// <summary>
     ///     主键

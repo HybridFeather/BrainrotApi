@@ -17,7 +17,7 @@ namespace BrainrotApi.Core.Data.Entity.Infra;
 ///     </para>
 /// </remarks>
 [SugarTable("infra_menus")]
-public class MenuEntity
+public record MenuEntity
 {
     /// <summary>
     ///     主键，初始化流程写入的稳定字符串标识，例如 ops.channel.query

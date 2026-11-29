@@ -11,7 +11,7 @@ namespace BrainrotApi.Core.Data.Entity.Infra;
 ///     授权存储，只保留存量规则等待清理，不再写入新的策略。
 /// </remarks>
 [SugarTable("casbin_rule")]
-public class CasbinRuleEntity
+public record CasbinRuleEntity
 {
     /// <summary>
     ///     主键

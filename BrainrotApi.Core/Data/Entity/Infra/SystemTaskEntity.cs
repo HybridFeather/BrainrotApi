@@ -11,7 +11,7 @@ namespace BrainrotApi.Core.Data.Entity.Infra;
 ///     <c>active_key</c> 在任务未结束时等于任务类型，配合唯一索引保证同一类任务同时只有一行在跑。
 /// </remarks>
 [SugarTable("infra_system_tasks")]
-public class SystemTaskEntity
+public record SystemTaskEntity
 {
     /// <summary>
     ///     主键，也是判断任务先后的依据（同一类任务取 id 最大的那行）

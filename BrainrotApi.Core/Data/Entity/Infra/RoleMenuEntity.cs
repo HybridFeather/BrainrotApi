@@ -10,7 +10,7 @@ namespace BrainrotApi.Core.Data.Entity.Infra;
 ///     <c>TableInfraRoleMenus</c>。角色与菜单的组合唯一；删除角色时会在同一事务里清掉它的授权行。
 /// </remarks>
 [SugarTable("infra_role_menus")]
-public class RoleMenuEntity
+public record RoleMenuEntity
 {
     /// <summary>
     ///     主键

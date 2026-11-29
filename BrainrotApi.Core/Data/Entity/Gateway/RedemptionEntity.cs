@@ -11,7 +11,7 @@ namespace BrainrotApi.Core.Data.Entity.Gateway;
 ///     Go 的 <c>Count</c> 字段标了 <c>gorm:"-:all"</c>，只是请求体临时字段，不落库，因此不映射。
 /// </remarks>
 [SugarTable("gateway_redemptions")]
-public class RedemptionEntity
+public record RedemptionEntity
 {
     /// <summary>
     ///     主键

@@ -10,7 +10,7 @@ namespace BrainrotApi.Core.Data.Entity.Infra;
 ///     实例名是主键，所以同一个节点重启后只会覆盖自己那一行；超过 90 秒没刷新心跳的行会被清掉。
 /// </remarks>
 [SugarTable("infra_system_instances")]
-public class SystemInstanceEntity
+public record SystemInstanceEntity
 {
     /// <summary>
     ///     节点名，一个进程一个节点，作为主键唯一标识实例

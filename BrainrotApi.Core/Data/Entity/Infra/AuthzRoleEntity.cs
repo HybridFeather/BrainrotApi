@@ -11,7 +11,7 @@ namespace BrainrotApi.Core.Data.Entity.Infra;
 ///     属于已下线的授权存储，只为保留存量数据而映射。
 /// </remarks>
 [SugarTable("authz_roles")]
-public class AuthzRoleEntity
+public record AuthzRoleEntity
 {
     /// <summary>
     ///     主键

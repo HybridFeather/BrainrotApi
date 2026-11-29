@@ -10,7 +10,7 @@ namespace BrainrotApi.Core.Data.Entity.Gateway;
 ///     model/table_names.go 的 <c>TableGatewaySubscriptionPreConsumeRecords</c>。
 /// </remarks>
 [SugarTable("gateway_subscription_pre_consume_records")]
-public class SubscriptionPreConsumeRecordEntity
+public record SubscriptionPreConsumeRecordEntity
 {
     /// <summary>
     ///     主键

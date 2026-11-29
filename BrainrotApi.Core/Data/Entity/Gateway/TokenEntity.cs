@@ -9,7 +9,7 @@ namespace BrainrotApi.Core.Data.Entity.Gateway;
 ///     对应 new-api: model/token.go 的 <c>Token</c>。
 /// </remarks>
 [SugarTable("gateway_tokens")]
-public class TokenEntity
+public record TokenEntity
 {
     /// <summary>
     ///     主键

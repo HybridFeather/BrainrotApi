@@ -103,7 +103,6 @@ public class AuthSessionService(
                 Id = user.Id,
                 Username = user.Username,
                 DisplayName = user.DisplayName,
-                Role = user.Role,
                 RoleId = user.RoleId,
                 Status = (int)user.Status,
                 Email = user.Email,

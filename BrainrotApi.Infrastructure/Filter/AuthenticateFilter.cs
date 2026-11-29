@@ -80,25 +80,12 @@ public class AuthenticateFilter(
         var items = context.HttpContext.Items;
         items["UserId"] = user.Id;
         items["Username"] = user.Username;
-        items["Role"] = LegacyRoleOf(user);
         items["RoleId"] = user.RoleId;
         items["SessionId"] = session.Sid;
         items["Token"] = raw;
 
         logger.LogDebug("认证通过：用户 {UserId} 会话 {Sid} 路径 {Path}", user.Id, session.Sid, path);
     }
-
-    /// <summary>
-    ///     把权威角色映射回旧的等级值，供仍在读等级的历史代码使用
-    /// </summary>
-    /// <remarks>
-    ///     对应 new-api: middleware/auth.go 的 <c>effectiveLegacyRole</c>。
-    ///     这是过渡垫片，不是授权依据：角色表尚未映射，先直接读 <c>users.role</c>；
-    ///     <c>roles</c> 表落地后改为按 role_id 推导。
-    /// </remarks>
-    /// <param name="user">用户实体</param>
-    /// <returns>角色等级</returns>
-    private static int LegacyRoleOf(UserEntity user) => user.Role;
 
     private static string ExtractBearerToken(string header)
     {

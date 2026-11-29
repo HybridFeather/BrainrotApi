@@ -1,4 +1,3 @@
-using BrainrotApi.Core.Constant;
 using Microsoft.AspNetCore.Http;
 
 namespace BrainrotApi.Core.Context;
@@ -21,11 +20,6 @@ public class UserContext(IHttpContextAccessor httpContextAccessor)
     public string Username => Items?["Username"] as string ?? string.Empty;
 
     /// <summary>
-    ///     角色等级，取值见 <see cref="Roles" />
-    /// </summary>
-    public int Role => Items?["Role"] as int? ?? Roles.Guest;
-
-    /// <summary>
     ///     权威角色绑定 id
     /// </summary>
     public int RoleId => Items?["RoleId"] as int? ?? 0;
@@ -40,13 +34,4 @@ public class UserContext(IHttpContextAccessor httpContextAccessor)
     /// </summary>
     public string Token => Items?["Token"] as string ?? string.Empty;
 
-    /// <summary>
-    ///     是否管理员及以上
-    /// </summary>
-    public bool IsAdmin => Role >= Roles.Admin;
-
-    /// <summary>
-    ///     是否超级管理员
-    /// </summary>
-    public bool IsSuperuser => Role >= Roles.Root;
 }

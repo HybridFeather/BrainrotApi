@@ -152,12 +152,6 @@ public record UserResponse
     public string DisplayName { get; init; } = string.Empty;
 
     /// <summary>
-    ///     旧版等级值
-    /// </summary>
-    [JsonPropertyName("role")]
-    public int Role { get; init; }
-
-    /// <summary>
     ///     权威角色绑定 id
     /// </summary>
     [JsonPropertyName("role_id")]

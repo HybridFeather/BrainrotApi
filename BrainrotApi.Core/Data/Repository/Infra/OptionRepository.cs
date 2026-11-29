@@ -22,4 +22,16 @@ public class OptionRepository(SqlSugarClient db) : RepositoryBase<OptionEntity>(
             .Where(option => option.Key == key)
             .FirstAsync();
     }
+    /// <summary>
+    ///     取出全部配置项
+    /// </summary>
+    /// <remarks>
+    ///     表里只有 <c>key</c> 与 <c>value</c>，没有更新时间列，查不出「哪些行变了」，
+    ///     所以重载只能全量读取。几百行的开销可以忽略。
+    /// </remarks>
+    /// <returns>全部配置项</returns>
+    public Task<List<OptionEntity>> GetAllAsync()
+    {
+        return Db.Queryable<OptionEntity>().ToListAsync();
+    }
 }

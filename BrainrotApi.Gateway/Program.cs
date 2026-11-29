@@ -4,6 +4,7 @@ using BrainrotApi.Core.Data.Repository.Infra;
 using BrainrotApi.Core.Setting;
 using BrainrotApi.Gateway.Filter;
 using BrainrotApi.Gateway.Service.Gateway;
+using BrainrotApi.Gateway.Service.Gateway.Background;
 using Microsoft.Extensions.Options;
 using SqlSugar;
 
@@ -53,7 +54,7 @@ public class Program
         app.UseHttpsRedirection();
         app.MapControllers();
 
-        app.Run();
+        await app.RunAsync();
     }
 
     /// <summary>
@@ -111,5 +112,11 @@ public class Program
 
         // 全站设置是进程级快照，注册为单例；重载时自己开作用域取仓储
         services.AddSingleton<OptionService>();
+
+        // 运行期定时重读设置，间隔可配；配成 0 则只在启动时加载
+        services.AddOptions<SettingRefreshOptions>()
+            .BindConfiguration("Setting")
+            .ValidateOnStart();
+        services.AddHostedService<OptionRefreshService>();
     }
 }

@@ -126,8 +126,8 @@ BrainrotApi.Infrastructure/Service/
 - 该校验工厂是**实例服务**而非静态方法，从 DI 取实例。后续要做多语言时，在它的构造函数里加 `IStringLocalizer` 即可，调用方不用动。
 - `CustomResultFilter` 只包装成功响应：已经封装过的值和非 200 状态码原样放行，避免把 401 / 403 / 400 伪装成 200 成功。
 - 请求与响应对象放在 `Infrastructure/Object/DataTransfer/<域>/`，按模块聚合成一个文件；命名 `<动词><名词>Request` / `<名词>Response`，不带 `Dto` 后缀。展示模型放 `Object/View/`。
-- **`BaseResponse<T>` 放在 `Core/Object/DataTransfer/`**，不放宿主。转发面也有端点复用它（例如按渠道类型列出模型），两个宿主都不能独占。
-- 转发面的 DTO 放在 `Gateway/Object/DataTransfer/Gateway/`，与管理面各管各的；只有真正共用的外壳类才下沉到 Core。
+- **`BaseResponse<T>` 放在 `Core/Object/DataTransfer/`**，不放宿主。统一响应结构属于跨层契约，放 Core 是为了让任一宿主都能用；目前只有管理面在用它。
+- 转发面的 DTO 放在 `Gateway/Object/DataTransfer/Gateway/`，与管理面各管各的。转发面**不套** `BaseResponse`，成功与错误的形状都跟上游走。
 - 控制器放 `Infrastructure/Controller/`，类是 POCO，只做路由、参数与调用 Service，不写业务逻辑。
 - 每个属性必须显式标注 `[JsonPropertyName("snake_case")]`，使用 `init` 访问器，字符串默认 `string.Empty`。`JsonSetup` 里的 `SnakeCaseLower` 只是兜底，**不能**因为存在兜底就省略标注：序列化契约要写死在类型上，将来换命名策略不改动已发布的接口。
 - **实体、DTO、VO、配置类一律用 `record`，不用 `class`**。它们都是纯数据载体，`record` 自带值语义，也支持 `{ get; init; }` 属性访问器，写起来和 class 没差别。只有带行为的类型（控制器、服务、仓储、过滤器、异常）才用 `class`。

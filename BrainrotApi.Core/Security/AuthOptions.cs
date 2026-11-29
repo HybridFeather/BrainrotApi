@@ -3,7 +3,7 @@ namespace BrainrotApi.Core.Security;
 /// <summary>
 ///     配置文件中的 Auth 节点
 /// </summary>
-public class AuthOptions
+public record AuthOptions
 {
     /// <summary>
     ///     会话密钥，同时在 HMAC 派生后作为令牌签名密钥；无默认值，启动时校验必须存在
@@ -54,7 +54,7 @@ public class AuthOptions
 /// <summary>
 ///     配置文件中的 Jwt 节点，只管令牌格式，不含密钥
 /// </summary>
-public class JwtConfig
+public record JwtConfig
 {
     /// <summary>
     ///     签发者

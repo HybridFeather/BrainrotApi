@@ -39,12 +39,6 @@ public record UserEntity
     public string DisplayName { get; init; } = string.Empty;
 
     /// <summary>
-    ///     旧版等级值，已被 role_id 取代，仅为兼容存量数据保留
-    /// </summary>
-    [SugarColumn(ColumnName = "role", IsNullable = true)]
-    public int Role { get; init; } = Roles.Common;
-
-    /// <summary>
     ///     权威角色绑定
     /// </summary>
     [SugarColumn(ColumnName = "role_id", IsNullable = false)]
@@ -91,24 +85,6 @@ public record UserEntity
     /// </summary>
     [SugarColumn(ColumnName = "telegram_id", IsNullable = true)]
     public string TelegramId { get; init; } = string.Empty;
-
-    /// <summary>
-    ///     旧版面板访问令牌，仅在升级过渡期内使用
-    /// </summary>
-    /// <remarks>
-    ///     上游已标记废弃，等 <c>infra_users.access_token</c> 列删除时一并移除。
-    /// </remarks>
-    [SugarColumn(ColumnName = "access_token", Length = 32, IsNullable = true)]
-    public string AccessToken { get; init; } = string.Empty;
-
-    /// <summary>
-    ///     旧版面板访问令牌的签发时间，Unix 秒
-    /// </summary>
-    /// <remarks>
-    ///     与 <see cref="AccessToken" /> 一同废弃。
-    /// </remarks>
-    [SugarColumn(ColumnName = "access_token_created_at", IsNullable = true)]
-    public long AccessTokenCreatedAt { get; init; }
 
     /// <summary>
     ///     剩余额度

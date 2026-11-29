@@ -33,7 +33,7 @@ public abstract class RepositoryBase<TEntity>(SqlSugarClient db) where TEntity :
     /// </summary>
     /// <param name="where">条件表达式</param>
     /// <returns>结果列表，无命中时为空集合</returns>
-    public Task<List<TEntity>> ListAsync(Expression<Func<TEntity, bool>> where) =>
+    public Task<List<TEntity>> GetAsync(Expression<Func<TEntity, bool>> where) =>
         Db.Queryable<TEntity>().Where(where).ToListAsync();
 
     /// <summary>

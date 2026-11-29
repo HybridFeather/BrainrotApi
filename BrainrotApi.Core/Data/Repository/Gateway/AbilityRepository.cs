@@ -16,7 +16,7 @@ public class AbilityRepository(SqlSugarClient db) : RepositoryBase<AbilityEntity
     /// </summary>
     /// <param name="modelName">模型名，与渠道配置的模型清单逐项对应</param>
     /// <returns>该模型的能力记录列表，无命中时为空集合</returns>
-    public Task<List<AbilityEntity>> ListByModelAsync(string modelName)
+    public Task<List<AbilityEntity>> GetByModelAsync(string modelName)
     {
         return Db.Queryable<AbilityEntity>()
             .Where(ability => ability.Model == modelName)
@@ -33,7 +33,7 @@ public class AbilityRepository(SqlSugarClient db) : RepositoryBase<AbilityEntity
     /// </remarks>
     /// <param name="group">分组名</param>
     /// <returns>模型名列表，无命中时为空集合</returns>
-    public Task<List<string>> ListEnabledModelNamesAsync(string group)
+    public Task<List<string>> GetEnabledModelsByGroupAsync(string group)
     {
         return Db.Queryable<AbilityEntity>()
             .Where(ability => ability.Group == group && ability.Enabled)

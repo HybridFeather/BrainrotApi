@@ -28,7 +28,7 @@ public class MenuRepository(SqlSugarClient db) : RepositoryBase<MenuEntity>(db)
     ///     取全部未删除的菜单，按导航树的遍历顺序排列
     /// </summary>
     /// <returns>菜单列表，无数据时为空集合</returns>
-    public async Task<List<MenuEntity>> ListOrderedAsync()
+    public async Task<List<MenuEntity>> GetOrderedAsync()
     {
         return await Db.Queryable<MenuEntity>()
             .Where(menu => menu.DeletedAt == null)
@@ -40,7 +40,7 @@ public class MenuRepository(SqlSugarClient db) : RepositoryBase<MenuEntity>(db)
     ///     取全部已启用且未删除的菜单，即可以授予角色的那一批
     /// </summary>
     /// <returns>菜单列表，无数据时为空集合</returns>
-    public async Task<List<MenuEntity>> ListEnabledOrderedAsync()
+    public async Task<List<MenuEntity>> GetEnabledOrderedAsync()
     {
         return await Db.Queryable<MenuEntity>()
             .Where(menu => menu.Enabled && menu.DeletedAt == null)

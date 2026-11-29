@@ -17,7 +17,7 @@ public class CasbinRuleRepository(SqlSugarClient db) : RepositoryBase<CasbinRule
     /// </summary>
     /// <param name="ptype">策略类型，现行授权模型只有 p</param>
     /// <returns>规则列表，无命中时为空集合</returns>
-    public Task<List<CasbinRuleEntity>> ListByPtypeAsync(string ptype)
+    public Task<List<CasbinRuleEntity>> GetByPtypeAsync(string ptype)
     {
         return Db.Queryable<CasbinRuleEntity>()
             .Where(rule => rule.Ptype == ptype)

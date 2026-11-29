@@ -102,7 +102,7 @@ public class UserSessionRepository(SqlSugarClient db)
     /// <param name="revokedBefore">已吊销会话的吊销时间早于该值才可删</param>
     /// <param name="limit">单次扫描上限</param>
     /// <returns>会话标识列表</returns>
-    public async Task<List<string>> ListExpiredSidsAsync(
+    public async Task<List<string>> GetExpiredSidsAsync(
         long expiredBefore, long issuanceCutoff, long revokedBefore, int limit)
     {
         return await db.Queryable<UserSessionEntity>()
@@ -142,7 +142,7 @@ public class UserSessionRepository(SqlSugarClient db)
     /// <param name="revokedStatus">已吊销状态的取值</param>
     /// <param name="limit">单次扫描上限</param>
     /// <returns>会话标识列表</returns>
-    public async Task<List<string>> ListRevokedSidsAsync(
+    public async Task<List<string>> GetRevokedSidsAsync(
         long revokedBefore, long issuanceCutoff, string revokedStatus, int limit)
     {
         return await db.Queryable<UserSessionEntity>()

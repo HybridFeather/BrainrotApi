@@ -31,7 +31,7 @@ public class UserOAuthBindingRepository(SqlSugarClient db) : RepositoryBase<User
     /// </summary>
     /// <param name="userId">用户 id</param>
     /// <returns>绑定列表，无命中时为空集合</returns>
-    public async Task<List<UserOAuthBindingEntity>> ListByUserIdAsync(int userId)
+    public async Task<List<UserOAuthBindingEntity>> GetByUserIdAsync(int userId)
     {
         return await Db.Queryable<UserOAuthBindingEntity>()
             .Where(binding => binding.UserId == userId)

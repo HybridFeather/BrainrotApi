@@ -41,7 +41,7 @@ public class ModelsService(
             throw new InvalidOperationException("请求上下文缺少分组信息，令牌鉴权可能未生效。");
         }
 
-        var modelNames = await abilityRepository.ListEnabledModelNamesAsync(group);
+        var modelNames = await abilityRepository.GetEnabledModelsByGroupAsync(group);
 
         return new OpenAiModelListResponse
         {

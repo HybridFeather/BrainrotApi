@@ -140,7 +140,7 @@ public class AuthCleanupService(
     {
         while (true)
         {
-            var sids = await sessionRepository.ListExpiredSidsAsync(
+            var sids = await sessionRepository.GetExpiredSidsAsync(
                 expiredBefore, issuanceCutoff, revokedBefore, SessionCleanupScanLimit);
             if (sids.Count == 0) return;
 
@@ -163,7 +163,7 @@ public class AuthCleanupService(
     {
         while (true)
         {
-            var sids = await sessionRepository.ListRevokedSidsAsync(
+            var sids = await sessionRepository.GetRevokedSidsAsync(
                 revokedBefore, issuanceCutoff, UserSessionStatus.Revoked, SessionCleanupScanLimit);
             if (sids.Count == 0) return;
 

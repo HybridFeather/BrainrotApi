@@ -28,7 +28,7 @@ public class CustomOAuthProviderRepository(SqlSugarClient db) : RepositoryBase<C
     ///     列出全部启用的提供方，按主键升序
     /// </summary>
     /// <returns>提供方列表，无命中时为空集合</returns>
-    public async Task<List<CustomOAuthProviderEntity>> ListEnabledAsync()
+    public async Task<List<CustomOAuthProviderEntity>> GetEnabledAsync()
     {
         return await Db.Queryable<CustomOAuthProviderEntity>()
             .Where(provider => provider.Enabled)

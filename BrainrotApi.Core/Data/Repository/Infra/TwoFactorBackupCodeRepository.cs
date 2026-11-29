@@ -17,7 +17,7 @@ public class TwoFactorBackupCodeRepository(SqlSugarClient db) : RepositoryBase<T
     /// </summary>
     /// <param name="userId">用户 id</param>
     /// <returns>未使用的备用码列表，无命中时为空集合</returns>
-    public async Task<List<TwoFactorBackupCodeEntity>> ListUnusedByUserIdAsync(int userId)
+    public async Task<List<TwoFactorBackupCodeEntity>> GetUnusedByUserIdAsync(int userId)
     {
         return await Db.Queryable<TwoFactorBackupCodeEntity>()
             .Where(code => code.UserId == userId && code.IsUsed == false && code.DeletedAt == null)

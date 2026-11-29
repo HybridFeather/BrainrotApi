@@ -17,7 +17,7 @@ public class RoleMenuRepository(SqlSugarClient db) : RepositoryBase<RoleMenuEnti
     /// </summary>
     /// <param name="roleId">角色 id</param>
     /// <returns>菜单 id 列表，无授权时为空集合</returns>
-    public Task<List<string>> ListMenuIdsByRoleIdAsync(int roleId)
+    public Task<List<string>> GetMenuIdsByRoleIdAsync(int roleId)
     {
         return Db.Queryable<RoleMenuEntity>()
             .Where(grant => grant.RoleId == roleId)
@@ -30,7 +30,7 @@ public class RoleMenuRepository(SqlSugarClient db) : RepositoryBase<RoleMenuEnti
     /// </summary>
     /// <param name="menuId">菜单 id</param>
     /// <returns>角色 id 列表，无授权时为空集合</returns>
-    public Task<List<int>> ListRoleIdsByMenuIdAsync(string menuId)
+    public Task<List<int>> GetRoleIdsByMenuIdAsync(string menuId)
     {
         return Db.Queryable<RoleMenuEntity>()
             .Where(grant => grant.MenuId == menuId)

@@ -27,8 +27,8 @@ public class FineTunesController(FineTunesService service)
     /// <returns>上游格式响应；当前尚未实现</returns>
     [HttpGet]
     [Route("")]
-    public Task<JsonNode> ListAsync()
-        => service.ListAsync();
+    public Task<JsonNode> GetAsync()
+        => service.GetAsync();
 
     /// <summary>
     ///     创建微调任务

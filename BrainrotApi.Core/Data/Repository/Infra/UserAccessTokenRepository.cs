@@ -42,7 +42,7 @@ public class UserAccessTokenRepository(SqlSugarClient db) : RepositoryBase<UserA
     /// </summary>
     /// <param name="userId">用户 id</param>
     /// <returns>令牌列表，无命中时为空集合</returns>
-    public async Task<List<UserAccessTokenEntity>> ListByUserIdAsync(int userId)
+    public async Task<List<UserAccessTokenEntity>> GetByUserIdAsync(int userId)
     {
         return await Db.Queryable<UserAccessTokenEntity>()
             .Where(token => token.UserId == userId)

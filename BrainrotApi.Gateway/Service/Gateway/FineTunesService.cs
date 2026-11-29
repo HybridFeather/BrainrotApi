@@ -20,7 +20,7 @@ public class FineTunesService
     /// <param name="request">上游格式请求体</param>
     /// <returns>上游格式响应</returns>
     /// <exception cref="NotSupportedException">尚未实现</exception>
-    public Task<JsonNode> ListAsync()
+    public Task<JsonNode> GetAsync()
         => throw new NotSupportedException("微调任务列表尚未实现。");
 
     /// <summary>

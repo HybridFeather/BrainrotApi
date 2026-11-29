@@ -27,7 +27,7 @@ public class RoleRepository(SqlSugarClient db) : RepositoryBase<RoleEntity>(db)
     ///     取全部未删除的角色，按显示顺序排列
     /// </summary>
     /// <returns>角色列表，无数据时为空集合</returns>
-    public async Task<List<RoleEntity>> ListOrderedAsync()
+    public async Task<List<RoleEntity>> GetOrderedAsync()
     {
         return await Db.Queryable<RoleEntity>()
             .Where(role => role.DeletedAt == null)

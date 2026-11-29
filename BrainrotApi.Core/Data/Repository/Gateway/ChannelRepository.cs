@@ -16,7 +16,7 @@ public class ChannelRepository(SqlSugarClient db) : RepositoryBase<ChannelEntity
     /// </summary>
     /// <param name="status">渠道状态值，1 启用、2 手动禁用、3 自动禁用</param>
     /// <returns>该状态下的渠道列表，无命中时为空集合</returns>
-    public Task<List<ChannelEntity>> ListByStatusAsync(int status)
+    public Task<List<ChannelEntity>> GetByStatusAsync(int status)
     {
         return Db.Queryable<ChannelEntity>()
             .Where(channel => channel.Status == status)

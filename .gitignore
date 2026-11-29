@@ -2,5 +2,6 @@
 **/bin/
 **/obj/
 
-# Rider / ReSharper 的个人设置层；团队共享层 *.sln.DotSettings 要提交
+# Rider / ReSharper 设置不纳入版本库，本地文件保留
+*.DotSettings
 *.DotSettings.user

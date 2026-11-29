@@ -92,6 +92,7 @@ BrainrotApi.Infrastructure/Service/
 ## 分层与代码约定
 
 - 沿用 `Controller → Service → Repository → Entity` 分层。控制器只处理路由与参数，委托业务服务；业务编排放在 Service，数据库查询与持久化放在 Repository。
+- **仓储方法一律以 `Get` 打头**，返回集合的也用 `Get`（`GetEnabledModelsByGroupAsync`、`GetByStatusAsync`、`GetAsync`），不用 `List` 前缀。单条与多条靠名字里的名词区分：`GetByKeyAsync` 返回一条，`GetByUserIdAsync` 返回一批。
 - 空间与命名沿用参照项目的写法：文件范围 namespace、四空格缩进、周边代码的主构造函数注入风格。类型和公开成员用 PascalCase，参数和局部变量用 camelCase，异步方法以 `Async` 结尾。
 - **目录名与命名空间一律用单数**：`Constant` 不是 `Constants`，`Entity` 不是 `Entities`，`Repository` 不是 `Repositories`，`Service` 不是 `Services`。新增目录时先对照这条。例外只有框架约定目录（`Properties/`、`bin/`、`obj/`）。
 - `Util/` 只收**纯函数**：同样的输入永远同样的输出，不读配置、不碰 IO、不依赖实体。`PasswordHasher.Verify` 是标准例子。

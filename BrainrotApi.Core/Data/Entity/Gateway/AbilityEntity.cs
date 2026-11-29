@@ -40,7 +40,7 @@ public class AbilityEntity
     ///     路由优先级，同一分组同一模型下按优先级从高到低挑选渠道
     /// </summary>
     [SugarColumn(ColumnName = "priority", IsNullable = true)]
-    public long? Priority { get; init; }
+    public long Priority { get; init; }
 
     /// <summary>
     ///     负载均衡权重，同一优先级内按权重加权随机

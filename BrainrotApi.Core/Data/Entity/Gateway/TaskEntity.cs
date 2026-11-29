@@ -126,5 +126,5 @@ public class TaskEntity
     ///     上游返回的原始响应，JSON 文本；任务列表查询一般不加载这一列
     /// </summary>
     [SugarColumn(ColumnName = "data", ColumnDataType = "json", IsJson = true, IsNullable = true)]
-    public JsonNode? Data { get; init; }
+    public JsonNode Data { get; init; } = new JsonObject();
 }

@@ -107,7 +107,7 @@ public class PasskeyCredentialEntity
     ///     最后一次成功断言的时间
     /// </summary>
     [SugarColumn(ColumnName = "last_used_at", IsNullable = true)]
-    public DateTime? LastUsedAt { get; init; }
+    public DateTime LastUsedAt { get; init; }
 
     /// <summary>
     ///     创建时间

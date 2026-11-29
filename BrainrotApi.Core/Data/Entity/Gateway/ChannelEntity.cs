@@ -59,7 +59,7 @@ public class ChannelEntity
     ///     负载均衡权重，同一优先级内权重越大越容易被选中
     /// </summary>
     [SugarColumn(ColumnName = "weight", IsNullable = true)]
-    public int? Weight { get; init; }
+    public int Weight { get; init; }
 
     /// <summary>
     ///     创建时间，Unix 秒
@@ -137,13 +137,13 @@ public class ChannelEntity
     ///     路由优先级，数值越大越优先被选中
     /// </summary>
     [SugarColumn(ColumnName = "priority", IsNullable = true)]
-    public long? Priority { get; init; }
+    public long Priority { get; init; }
 
     /// <summary>
     ///     是否允许在上游失败后自动禁用本渠道：1 允许、0 不允许
     /// </summary>
     [SugarColumn(ColumnName = "auto_ban", IsNullable = true)]
-    public int? AutoBan { get; init; }
+    public int AutoBan { get; init; }
 
     /// <summary>
     ///     运行时状态信息，JSON 文本，记录禁用原因与禁用时间

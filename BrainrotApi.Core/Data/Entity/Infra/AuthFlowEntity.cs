@@ -76,5 +76,5 @@ public class AuthFlowEntity
     ///     被消费的时间，非空即表示这条流程已经用掉
     /// </summary>
     [SugarColumn(ColumnName = "consumed_at", IsNullable = true)]
-    public DateTime? ConsumedAt { get; init; }
+    public DateTime ConsumedAt { get; init; }
 }

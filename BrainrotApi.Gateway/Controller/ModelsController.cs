@@ -1,5 +1,6 @@
-using BrainrotApi.Gateway.Service.Gateway;
 using System.Text.Json.Nodes;
+using BrainrotApi.Gateway.Object.DataTransfer.Gateway;
+using BrainrotApi.Gateway.Service.Gateway;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BrainrotApi.Gateway.Controller;
@@ -23,22 +24,21 @@ public class ModelsController(ModelsService service)
     /// <summary>
     ///     列出当前令牌可用的模型
     /// </summary>
-    /// <param name="request">上游格式请求体</param>
-    /// <returns>上游格式响应；当前尚未实现</returns>
+    /// <returns>OpenAI 格式的模型列表</returns>
     [HttpGet]
     [Route("")]
-    public Task<JsonNode> ModelsAsync(JsonNode request)
-        => service.ModelsAsync(request);
+    public Task<OpenAiModelListResponse> ModelsAsync()
+        => service.ModelsAsync();
 
     /// <summary>
     ///     查询单个模型的信息
     /// </summary>
-    /// <param name="request">上游格式请求体</param>
-    /// <returns>上游格式响应；当前尚未实现</returns>
+    /// <param name="model">模型名</param>
+    /// <returns>模型信息；当前尚未实现</returns>
     [HttpGet]
     [Route("{model}")]
-    public Task<JsonNode> ModelAsync(JsonNode request)
-        => service.ModelAsync(request);
+    public Task<OpenAiModel> ModelAsync(string model)
+        => service.ModelAsync(model);
 
     /// <summary>
     ///     Gemini 风格的模型转发入口
@@ -53,10 +53,10 @@ public class ModelsController(ModelsService service)
     /// <summary>
     ///     删除模型
     /// </summary>
-    /// <param name="request">上游格式请求体</param>
-    /// <returns>上游格式响应；当前尚未实现</returns>
+    /// <param name="model">模型名</param>
+    /// <returns>上游格式响应；上游明确未实现</returns>
     [HttpDelete]
     [Route("{model}")]
-    public Task<JsonNode> DeleteModelAsync(JsonNode request)
-        => service.DeleteModelAsync(request);
+    public Task<JsonNode> DeleteModelAsync(string model)
+        => service.DeleteModelAsync(model);
 }

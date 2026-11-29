@@ -1,4 +1,10 @@
+using BrainrotApi.Core.Data;
+using BrainrotApi.Core.Data.Repository.Gateway;
+using BrainrotApi.Core.Data.Repository.Infra;
+using BrainrotApi.Gateway.Filter;
 using BrainrotApi.Gateway.Service.Gateway;
+using Microsoft.Extensions.Options;
+using SqlSugar;
 
 namespace BrainrotApi.Gateway;
 
@@ -6,7 +12,7 @@ namespace BrainrotApi.Gateway;
 ///     中转服务的启动入口
 /// </summary>
 /// <remarks>
-///     目前只有一条链路：<c>POST /v1/chat/completions</c>，且服务内还没有真实转发。
+///     已有一条链路：<c>POST /v1/chat/completions</c>，带令牌鉴权，但服务内还没有真实转发。
 ///     渠道选择、上游调用、用量换算与消费日志都还没接入。
 ///     <para>
 ///     <c>/v1</c> 面走上游契约，**不注册**管理面的 <c>BaseResponse</c> 包装与异常兜底过滤器。
@@ -23,9 +29,15 @@ public class Program
         var builder = WebApplication.CreateBuilder(args);
 
         builder.Services.AddOpenApi();
-        builder.Services.AddControllers();
+
+        builder.Services.AddControllers(options =>
+        {
+            // 全部 /v1 端点都要令牌鉴权，与 Go 版把中间件挂在 /v1 路由组同效
+            options.Filters.Add<TokenAuthFilter>();
+        });
 
         RegisterServices(builder.Services);
+        RegisterRepositories(builder.Services);
 
         var app = builder.Build();
 
@@ -64,5 +76,33 @@ public class Program
         services.AddScoped<RerankService>();
         services.AddScoped<ResponsesService>();
         services.AddScoped<ToolsService>();
+    }
+
+    /// <summary>
+    ///     注册数据访问
+    /// </summary>
+    /// <param name="services">服务容器</param>
+    private static void RegisterRepositories(IServiceCollection services)
+    {
+        // 两个宿主连同一个库，连接串键名与管理面保持一致
+        services.AddOptions<ConnectionConfig>()
+            .Configure<IConfiguration>(SqlSugarSetup.ApplyDefaults)
+            .ValidateOnStart();
+
+        services.AddScoped<SqlSugarClient>(provider =>
+        {
+            var options = provider.GetRequiredService<IOptions<ConnectionConfig>>();
+            var logger = provider.GetRequiredService<ILogger<SqlSugarClient>>();
+            return SqlSugarSetup.GetClient(options.Value, logger);
+        });
+
+        // 网关用到的表；Core 中新增后在此登记
+        services.AddScoped<TokenRepository>();
+        services.AddScoped<ChannelRepository>();
+        services.AddScoped<AbilityRepository>();
+        services.AddScoped<ModelRepository>();
+
+        // 令牌鉴权要读用户状态
+        services.AddScoped<UserRepository>();
     }
 }

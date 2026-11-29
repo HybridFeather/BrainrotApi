@@ -121,6 +121,7 @@ BrainrotApi.Infrastructure/Service/
 - 请求与响应对象放在 `Infrastructure/Object/DataTransfer/<域>/`，按模块聚合成一个文件；命名 `<动词><名词>Request` / `<名词>Response`，不带 `Dto` 后缀。展示模型放 `Object/View/`。
 - 控制器放 `Infrastructure/Controller/`，类是 POCO，只做路由、参数与调用 Service，不写业务逻辑。
 - 每个属性必须显式标注 `[JsonPropertyName("snake_case")]`，使用 `init` 访问器，字符串默认 `string.Empty`。`JsonSetup` 里的 `SnakeCaseLower` 只是兜底，**不能**因为存在兜底就省略标注：序列化契约要写死在类型上，将来换命名策略不改动已发布的接口。
+- **实体、DTO、VO 的属性一律用 `init`，不用 `set`**。对象构造完就该是只读的；确有必要可变时（例如 ORM 回写或框架要求），才用 `set`，并在注释里写明为什么。
 - 字典的 key 不做命名转换（`DictionaryKeyPolicy` 保持默认），模型名、渠道名这类外部标识原样输出。
 - 分页请求用 `Page` / `PageSize`，分页响应带 `Count`，命名与字段名沿用上游相同的拼写。
 

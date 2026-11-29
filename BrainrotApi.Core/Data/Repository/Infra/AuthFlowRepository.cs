@@ -23,4 +23,20 @@ public class AuthFlowRepository(SqlSugarClient db) : RepositoryBase<AuthFlowEnti
             .Where(flow => flow.TokenHash == tokenHash)
             .FirstAsync();
     }
+    /// <summary>
+    ///     删除过期或已消费且超过保留窗口的流程
+    /// </summary>
+    /// <remarks>
+    ///     未消费的行 consumed_at 为 NULL。SQL 里 NULL 参与比较结果为假，
+    ///     所以这里用「不等于哨兵值且早于截止时间」表达「已消费且已过期」，NULL 行自然被排除。
+    /// </remarks>
+    /// <param name="cutoff">截止时间，早于它的记录可删</param>
+    /// <returns>受影响行数</returns>
+    public async Task<int> DeleteExpiredAsync(DateTime cutoff)
+    {
+        return await Db.Deleteable<AuthFlowEntity>()
+            .Where(flow => flow.ExpiresAt < cutoff
+                           || (flow.ConsumedAt != DateTime.MinValue && flow.ConsumedAt < cutoff))
+            .ExecuteCommandAsync();
+    }
 }

@@ -1,3 +1,6 @@
-﻿/.idea/
+/.idea/
 **/bin/
 **/obj/
+
+# Rider / ReSharper 的个人设置层；团队共享层 *.sln.DotSettings 要提交
+*.DotSettings.user

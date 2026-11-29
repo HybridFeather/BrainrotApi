@@ -98,6 +98,7 @@ BrainrotApi.Infrastructure/Service/
 - 凡是需要配置、要写响应、要访问数据库的，一律做成 Service 走 DI，不要进 `Util`。`SessionCookieService` 就是按这条从静态工具改成实例服务的。
 - `Util` 是一个会自己长大的目录，新增内容前先问：它真的没有任何外部依赖吗？答不上来就做成 Service。
 - 控制器是普通类，用主构造函数注入 Service，**不继承** `ControllerBase`；只有需要 `HttpContext` 等框架成员时才注入对应抽象。
+- **控制器里注入的服务参数统一叫 `service`**，不要按类型再起名（`chatService`、`authSessionService`）。控制器的职责单一，一个 Action 只委托一个服务，多余的名字只是噪音。
 - 集合初始化优先用集合表达式 `[]`，目标类型明确时用 `new()`。
 - 单语句分支可以不写大括号，与参照项目保持一致；出现续行或嵌套时必须补大括号。
 - I/O 一律使用异步 API；新代码避免 `.Result`、`.Wait()` 等同步阻塞。正确处理 null，不用大量 `!` 掩盖可空问题。

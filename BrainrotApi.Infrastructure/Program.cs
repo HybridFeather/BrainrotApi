@@ -115,6 +115,10 @@ public static class Program
         // 会话签发、校验与吊销，依赖仓储，按请求存活
         services.AddScoped<AuthSessionService>();
 
+        // 认证产物定期清理：服务按作用域执行，循环由后台任务驱动
+        services.AddScoped<AuthCleanupService>();
+        services.AddHostedService<AuthCleanupWorker>();
+
         // 会话 cookie 读写，只依赖配置，无状态
         services.AddSingleton<SessionCookieService>();
 

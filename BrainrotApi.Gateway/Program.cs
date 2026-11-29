@@ -1,6 +1,7 @@
 using BrainrotApi.Core.Data;
 using BrainrotApi.Core.Data.Repository.Gateway;
 using BrainrotApi.Core.Data.Repository.Infra;
+using BrainrotApi.Core.Setting;
 using BrainrotApi.Gateway.Filter;
 using BrainrotApi.Gateway.Service.Gateway;
 using Microsoft.Extensions.Options;
@@ -24,7 +25,7 @@ public class Program
     ///     启动宿主
     /// </summary>
     /// <param name="args">命令行参数</param>
-    public static void Main(string[] args)
+    public static async Task Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
 
@@ -45,6 +46,9 @@ public class Program
         {
             app.MapOpenApi();
         }
+
+        // 设置是扣费的输入，读坏了就别启动，不要带着错的倍率对外服务
+        await app.Services.GetRequiredService<OptionService>().ReloadAsync();
 
         app.UseHttpsRedirection();
         app.MapControllers();
@@ -104,5 +108,8 @@ public class Program
 
         // 令牌鉴权要读用户状态
         services.AddScoped<UserRepository>();
+
+        // 全站设置是进程级快照，注册为单例；重载时自己开作用域取仓储
+        services.AddSingleton<OptionService>();
     }
 }

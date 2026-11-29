@@ -159,6 +159,11 @@ BrainrotApi.Infrastructure/Service/
 
 - 数据访问使用 SqlSugar；客户端统一由 `SqlSugarSetup.GetClient(connectionConfig, logger)` 构造。连接配置直接用 SqlSugar 自带的 `ConnectionConfig` 作为 Options 类型，由 `SqlSugarSetup.ApplyDefaults(config, configuration)` 填充固定参数（`DbType.PostgreSQL`、`IsAutoCloseConnection`、`InitKeyType.Attribute`）。不要在业务代码里自行 `new SqlSugarClient`，也不要重复这些固定参数。
 - 实体用 `[SugarTable]` / `[SugarColumn]` 显式声明表名与列名，不要依赖名称推断。
+- **表名以 `../new-api/model/table_names.go` 为准**，不要按 GORM 默认复数推断。该文件用前缀区分归属：`infra_` 是账号与平台，`gateway_` 是转发业务；只有 `logs`、`casbin_rule`、`authz_roles` 刻意无前缀。改表名只改那一个常量文件。
+- `IsNullable` 的判定：**默认 `true`**，只有两种情况写 `false`——Go 标签里有 `not null`，或者该列是主键（主键天然非空）。不要凭 Go 是不是指针类型来判，GORM 只有显式 `not null` 才建非空列。
+- **`string` 属性一律非空并给默认值 `= string.Empty`**，可空性用 `IsNullable` 表达，不要写成 `string?`，避免空引用散落各处。
+- 值类型保留可空标记：`int?`、`long?`、`bool?`、`DateTime?`。把它们翻转成非空会把「未设置」变成 `0` / `false` / `0001-01-01`，语义就变了。
+- **json 列必须写 `IsJson = true`**，并给一个默认值：`JsonObject` 用 `new()`，`JsonArray` 用 `[]`，形状不定的用 `JsonNode?`。`ColumnDataType` 按 Go 标签里的真实类型写（new-api 是 `type:json`，不是 `jsonb`）。不写 `IsJson` 的话 SqlSugar 会把它当普通字符串处理，写入时多一层转义，读出来是带引号的字符串——TrollArchive 踩过这个坑。
 - 复刻 `../new-api` 的既有表时**只做映射**：不改表结构、不改列名、不执行 Code-First 建表，也**不写 DDL**。表结构由 Go 版负责。只有本项目自建的、与 new-api 无关的表才允许进 `CodeFirst.InitTables<T>()`。
 - 时间字段、软删标识（`del`）等约定沿用参照项目。
 - 多表写入、扣费与结算的状态转换必须明确事务边界；使用事务时处理其失败结果。

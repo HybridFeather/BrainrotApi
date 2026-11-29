@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using System.Text.Json;
 
 namespace BrainrotApi.Core.Setting;
@@ -26,6 +27,10 @@ public class OptionParseException(string key, string reason) : Exception($"设�
 ///         与上游的一处刻意差异：上游解析失败只打日志并保留零值，这里改为抛
 ///         <see cref="OptionParseException" />。倍率是扣费的输入，静默回落会在无人察觉的情况下扣错钱。
 ///     </para>
+///     <para>
+///         解析过程中用普通 <c>Dictionary</c>，最后一步统一转成
+///         <see cref="FrozenDictionary{TKey,TValue}" />，保证发布出去的快照真的改不了。
+///     </para>
 /// </remarks>
 public static class OptionParser
 {
@@ -37,17 +42,19 @@ public static class OptionParser
     /// <exception cref="OptionParseException">某项的取值无法解析</exception>
     public static SiteOptions Parse(IReadOnlyDictionary<string, string> rows)
     {
-        var ratio = new RatioOptions
-        {
-            ModelRatio = ParseDoubleMap(rows, "ModelRatio"),
-            CompletionRatio = ParseDoubleMap(rows, "CompletionRatio"),
-            ModelPrice = ParseDoubleMap(rows, "ModelPrice"),
-            GroupRatio = ParseDoubleMap(rows, "GroupRatio"),
-            GroupGroupRatio = ParseNestedDoubleMap(rows, "GroupGroupRatio")
-        };
+        var groupRatio = ParseDoubleMap(rows, "GroupRatio");
 
         // 分组倍率至少要有 default，否则每个请求都会走「分组不存在」分支
-        if (!ratio.GroupRatio.ContainsKey("default")) ratio.GroupRatio["default"] = 1;
+        if (!groupRatio.ContainsKey("default")) groupRatio["default"] = 1;
+
+        var ratio = new RatioOptions
+        {
+            ModelRatio = ParseDoubleMap(rows, "ModelRatio").ToFrozenDictionary(),
+            CompletionRatio = ParseDoubleMap(rows, "CompletionRatio").ToFrozenDictionary(),
+            ModelPrice = ParseDoubleMap(rows, "ModelPrice").ToFrozenDictionary(),
+            GroupRatio = groupRatio.ToFrozenDictionary(),
+            GroupGroupRatio = ParseNestedDoubleMap(rows, "GroupGroupRatio")
+        };
 
         var operation = new OperationOptions
         {
@@ -63,7 +70,7 @@ public static class OptionParser
     /// </summary>
     /// <param name="rows">库里的键值对</param>
     /// <param name="key">设置键名</param>
-    /// <returns>映射；库里没有该键时返回空映射</returns>
+    /// <returns>可变映射，供调用方继续加工；库里没有该键时返回空映射</returns>
     private static Dictionary<string, double> ParseDoubleMap(IReadOnlyDictionary<string, string> rows, string key)
     {
         if (!rows.TryGetValue(key, out var raw) || string.IsNullOrWhiteSpace(raw))
@@ -85,17 +92,23 @@ public static class OptionParser
     /// </summary>
     /// <param name="rows">库里的键值对</param>
     /// <param name="key">设置键名</param>
-    /// <returns>嵌套映射；库里没有该键时返回空映射</returns>
-    private static Dictionary<string, Dictionary<string, double>> ParseNestedDoubleMap(
+    /// <returns>冻结后的嵌套映射；库里没有该键时返回空映射</returns>
+    private static FrozenDictionary<string, IReadOnlyDictionary<string, double>> ParseNestedDoubleMap(
         IReadOnlyDictionary<string, string> rows, string key)
     {
+        var empty = new Dictionary<string, IReadOnlyDictionary<string, double>>();
+
         if (!rows.TryGetValue(key, out var raw) || string.IsNullOrWhiteSpace(raw))
-            return new Dictionary<string, Dictionary<string, double>>();
+            return empty.ToFrozenDictionary();
 
         try
         {
-            return JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, double>>>(raw)
-                   ?? new Dictionary<string, Dictionary<string, double>>();
+            var parsed = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, double>>>(raw);
+            if (parsed is null) return empty.ToFrozenDictionary();
+
+            return parsed.ToDictionary(
+                outer => outer.Key,
+                outer => (IReadOnlyDictionary<string, double>)outer.Value.ToFrozenDictionary()).ToFrozenDictionary();
         }
         catch (JsonException exception)
         {

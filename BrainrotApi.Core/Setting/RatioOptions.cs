@@ -1,3 +1,5 @@
+using System.Collections.Frozen;
+
 namespace BrainrotApi.Core.Setting;
 
 /// <summary>
@@ -9,33 +11,43 @@ namespace BrainrotApi.Core.Setting;
 ///     <para>
 ///         这些数字直接决定扣多少钱，解析失败必须抛，不能回落默认值——回落会让用户按错误倍率扣费且无从追查。
 ///     </para>
+///     <para>
+///         映射一律用 <see cref="FrozenDictionary{TKey,TValue}" /> 而不是 <c>Dictionary</c>：
+///         <c>init</c> 只能挡住属性重新赋值，挡不住有人往字典里塞东西。
+///         快照发布后必须真的改不了，否则扣费输入就成了共享可变状态。
+///     </para>
 /// </remarks>
 public record RatioOptions
 {
     /// <summary>
     ///     模型输入倍率，键是模型名
     /// </summary>
-    public Dictionary<string, double> ModelRatio { get; init; } = new();
+    public IReadOnlyDictionary<string, double> ModelRatio { get; init; } =
+        FrozenDictionary<string, double>.Empty;
 
     /// <summary>
     ///     模型输出（补全）倍率，键是模型名
     /// </summary>
-    public Dictionary<string, double> CompletionRatio { get; init; } = new();
+    public IReadOnlyDictionary<string, double> CompletionRatio { get; init; } =
+        FrozenDictionary<string, double>.Empty;
 
     /// <summary>
     ///     按次计价的模型单价，键是模型名；命中这里的模型不按 token 计费
     /// </summary>
-    public Dictionary<string, double> ModelPrice { get; init; } = new();
+    public IReadOnlyDictionary<string, double> ModelPrice { get; init; } =
+        FrozenDictionary<string, double>.Empty;
 
     /// <summary>
     ///     分组倍率，键是分组名
     /// </summary>
-    public Dictionary<string, double> GroupRatio { get; init; } = new();
+    public IReadOnlyDictionary<string, double> GroupRatio { get; init; } =
+        FrozenDictionary<string, double>.Empty;
 
     /// <summary>
     ///     分组对分组的倍率：用户分组 → 使用分组 → 倍率；命中时优先于 <see cref="GroupRatio" />
     /// </summary>
-    public Dictionary<string, Dictionary<string, double>> GroupGroupRatio { get; init; } = new();
+    public IReadOnlyDictionary<string, IReadOnlyDictionary<string, double>> GroupGroupRatio { get; init; } =
+        FrozenDictionary<string, IReadOnlyDictionary<string, double>>.Empty;
 
     /// <summary>
     ///     模型未配置倍率时使用的兜底值

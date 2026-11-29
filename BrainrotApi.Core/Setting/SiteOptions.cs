@@ -1,3 +1,5 @@
+using System.Collections.Frozen;
+
 namespace BrainrotApi.Core.Setting;
 
 /// <summary>
@@ -5,7 +7,10 @@ namespace BrainrotApi.Core.Setting;
 /// </summary>
 /// <remarks>
 ///     对应 new-api: <c>common.OptionMap</c> 的强类型版本。
-///     整份快照不可变，加载完成后整体替换，读者永远看不到「改了一半」的状态。
+///     <para>
+///         快照不可变，更新时整份替换而不是原地改属性，读者永远看不到「改了一半」的状态。
+///         替换动作在 <see cref="OptionService.ReloadAsync" /> 里，只有一行赋值。
+///     </para>
 /// </remarks>
 public record SiteOptions
 {
@@ -29,7 +34,7 @@ public record SiteOptions
     {
         Ratio = new RatioOptions
         {
-            GroupRatio = new Dictionary<string, double> { ["default"] = 1 }
+            GroupRatio = new Dictionary<string, double> { ["default"] = 1 }.ToFrozenDictionary()
         }
     };
 }

@@ -153,7 +153,7 @@ BrainrotApi.Infrastructure/Service/
 - **认证与授权分离**，和 5-1 之后的 new-api 一致：
   - `AuthenticateFilter`（`Order = -1000`）只认人：解析令牌 → 校验会话 → 用户状态 → 写入上下文。**不做任何授权判定**。
   - `RbacAuthorizationFilter`（`Order = -900`）只判权：按 `role_id` 与路由查权限，对应 `RequireRoutePermission`。
-- 不再使用等级比较（`users.role` 与 `role >= minRole`）。`users.role` 仍会读出来写进上下文，但那是给历史代码用的过渡垫片，**不得**把它当授权依据。
+- 不再使用等级比较（`users.role` 与 `role >= minRole`）。**`users.role` 是 Go 侧标注废弃的列，不映射**；授权只看 `role_id`，等级由 `infra_roles` 表推导。
 - 两个过滤器必须成对挂载：只挂 `RbacAuthorizationFilter` 时拿不到 `UserId`，会直接返回 401，不会放行。
 - `RbacAuthorizationFilter` 目前抛 `NotSupportedException`，等 `menus` / `roles` 表接入。未实现的校验必须显式失败。
 - **改密码、改权限、禁用用户之后必须调用 `AuthSessionService.AdvanceUserAuthVersionAsync`**：`users.auth_version` 自增并吊销现存会话，旧令牌在下次请求时立即被拒。只改密码不调它，旧凭证会一直有效到过期。

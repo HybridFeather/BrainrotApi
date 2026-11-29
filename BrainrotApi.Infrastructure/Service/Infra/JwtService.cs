@@ -20,11 +20,17 @@ namespace BrainrotApi.Infrastructure.Service.Infra;
 /// <param name="jwtOptions">令牌格式配置</param>
 public class JwtService(IOptions<AuthOptions> authOptions, IOptions<JwtConfig> jwtOptions)
 {
-    private const string TokenUseDashboard = "dashboard";
     private const string SessionIdClaim = "sid";
     private const string UserAuthVersionClaim = "uv";
     private const string SessionVersionClaim = "sv";
     private const string TokenUseClaim = "token_use";
+
+    // token_use 声明的取值：这个令牌的用途是「管理面访问令牌」。
+    // 它回答的是"令牌用来做什么"，不是"在哪个端用"，所以取名 access 而不是 dashboard。
+    // 值沿用 "dashboard"（new-api 用 "access"），语义一致，改值会破坏已签发令牌的兼容性。
+    // 同一套签名体系下还可能有其他用途，例如 new-api 的 security_proof（敏感操作的一次性证明）；
+    // 解析时靠这个声明区分，避免把证明令牌当成长期访问凭证使用。
+    private const string AccessTokenUse = "dashboard";
 
     /// <summary>
     ///     签发管理面访问令牌
@@ -38,7 +44,7 @@ public class JwtService(IOptions<AuthOptions> authOptions, IOptions<JwtConfig> j
 
         var claims = new[]
         {
-            new Claim(TokenUseClaim, TokenUseDashboard),
+            new Claim(TokenUseClaim, AccessTokenUse),
             new Claim(SessionIdClaim, identity.SessionId),
             new Claim(UserAuthVersionClaim, identity.UserAuthVersion.ToString()),
             new Claim(SessionVersionClaim, identity.SessionVersion.ToString()),
@@ -78,7 +84,7 @@ public class JwtService(IOptions<AuthOptions> authOptions, IOptions<JwtConfig> j
             if (parsed is not JwtSecurityToken token
                 || token.Issuer != jwtOptions.Value.Issuer
                 || !token.Audiences.Contains(jwtOptions.Value.Audience)
-                || ReadClaim(principal, TokenUseClaim) != TokenUseDashboard)
+                || ReadClaim(principal, TokenUseClaim) != AccessTokenUse)
                 return (null, false, null);
 
             var userIdText = ReadClaim(principal, JwtRegisteredClaimNames.Sub);

@@ -33,7 +33,7 @@ public class TwoFABackupCodeEntity
     /// <summary>
     ///     是否已经被用掉，已用掉的码不再参与校验
     /// </summary>
-    [SugarColumn(ColumnName = "is_used", IsNullable = false)]
+    [SugarColumn(ColumnName = "is_used", IsNullable = true)]
     public bool IsUsed { get; init; }
 
     /// <summary>
@@ -45,7 +45,7 @@ public class TwoFABackupCodeEntity
     /// <summary>
     ///     创建时间
     /// </summary>
-    [SugarColumn(ColumnName = "created_at", IsNullable = false)]
+    [SugarColumn(ColumnName = "created_at", IsNullable = true)]
     public DateTime CreatedAt { get; init; }
 
     /// <summary>

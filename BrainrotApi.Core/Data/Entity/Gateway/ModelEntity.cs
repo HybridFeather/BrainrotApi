@@ -30,55 +30,55 @@ public class ModelEntity
     /// <summary>
     ///     模型描述
     /// </summary>
-    [SugarColumn(ColumnName = "description", ColumnDataType = "text", IsNullable = false)]
+    [SugarColumn(ColumnName = "description", ColumnDataType = "text", IsNullable = true)]
     public string Description { get; init; } = string.Empty;
 
     /// <summary>
     ///     图标名，前端据此渲染供应商图标
     /// </summary>
-    [SugarColumn(ColumnName = "icon", Length = 128, IsNullable = false)]
+    [SugarColumn(ColumnName = "icon", Length = 128, IsNullable = true)]
     public string Icon { get; init; } = string.Empty;
 
     /// <summary>
     ///     标签，逗号分隔，用于模型筛选
     /// </summary>
-    [SugarColumn(ColumnName = "tags", Length = 255, IsNullable = false)]
+    [SugarColumn(ColumnName = "tags", Length = 255, IsNullable = true)]
     public string Tags { get; init; } = string.Empty;
 
     /// <summary>
     ///     所属供应商 id，指向供应商表
     /// </summary>
-    [SugarColumn(ColumnName = "vendor_id", IsNullable = false)]
+    [SugarColumn(ColumnName = "vendor_id", IsNullable = true)]
     public int VendorId { get; init; }
 
     /// <summary>
     ///     模型支持的端点清单，JSON 文本
     /// </summary>
-    [SugarColumn(ColumnName = "endpoints", ColumnDataType = "text", IsNullable = false)]
+    [SugarColumn(ColumnName = "endpoints", ColumnDataType = "text", IsNullable = true)]
     public string Endpoints { get; init; } = string.Empty;
 
     /// <summary>
     ///     状态：1 启用、0 禁用，禁用后不在模型广场展示
     /// </summary>
-    [SugarColumn(ColumnName = "status", IsNullable = false)]
+    [SugarColumn(ColumnName = "status", IsNullable = true)]
     public int Status { get; init; }
 
     /// <summary>
     ///     是否跟随官方同步：1 是、0 否
     /// </summary>
-    [SugarColumn(ColumnName = "sync_official", IsNullable = false)]
+    [SugarColumn(ColumnName = "sync_official", IsNullable = true)]
     public int SyncOfficial { get; init; }
 
     /// <summary>
     ///     创建时间，Unix 秒
     /// </summary>
-    [SugarColumn(ColumnName = "created_time", IsNullable = false)]
+    [SugarColumn(ColumnName = "created_time", IsNullable = true)]
     public long CreatedTime { get; init; }
 
     /// <summary>
     ///     更新时间，Unix 秒
     /// </summary>
-    [SugarColumn(ColumnName = "updated_time", IsNullable = false)]
+    [SugarColumn(ColumnName = "updated_time", IsNullable = true)]
     public long UpdatedTime { get; init; }
 
     /// <summary>
@@ -90,6 +90,6 @@ public class ModelEntity
     /// <summary>
     ///     模型名匹配规则：0 精确、1 前缀、2 包含、3 后缀，用于让一条元数据覆盖一批具体模型名
     /// </summary>
-    [SugarColumn(ColumnName = "name_rule", IsNullable = false)]
+    [SugarColumn(ColumnName = "name_rule", IsNullable = true)]
     public int NameRule { get; init; }
 }

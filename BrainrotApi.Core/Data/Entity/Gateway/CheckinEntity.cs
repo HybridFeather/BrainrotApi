@@ -40,6 +40,6 @@ public class CheckinEntity
     /// <summary>
     ///     签到时间，Unix 秒
     /// </summary>
-    [SugarColumn(ColumnName = "created_at", IsNullable = false)]
+    [SugarColumn(ColumnName = "created_at", IsNullable = true)]
     public long CreatedAt { get; init; }
 }

@@ -33,7 +33,7 @@ public class AbilityEntity
     /// <summary>
     ///     该渠道当前是否能为该分组提供该模型；渠道被禁用时同步置为 false
     /// </summary>
-    [SugarColumn(ColumnName = "enabled", IsNullable = false)]
+    [SugarColumn(ColumnName = "enabled", IsNullable = true)]
     public bool Enabled { get; init; }
 
     /// <summary>
@@ -45,12 +45,12 @@ public class AbilityEntity
     /// <summary>
     ///     负载均衡权重，同一优先级内按权重加权随机
     /// </summary>
-    [SugarColumn(ColumnName = "weight", IsNullable = false)]
+    [SugarColumn(ColumnName = "weight", IsNullable = true)]
     public int Weight { get; init; }
 
     /// <summary>
     ///     渠道标签快照，供按标签批量启停能力
     /// </summary>
     [SugarColumn(ColumnName = "tag", IsNullable = true)]
-    public string? Tag { get; init; }
+    public string Tag { get; init; } = string.Empty;
 }

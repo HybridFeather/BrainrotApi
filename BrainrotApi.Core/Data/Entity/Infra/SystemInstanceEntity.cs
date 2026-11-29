@@ -21,30 +21,30 @@ public class SystemInstanceEntity
     /// <summary>
     ///     节点自报的运行时信息，JSON 文本
     /// </summary>
-    [SugarColumn(ColumnName = "info", ColumnDataType = "text", IsNullable = false)]
+    [SugarColumn(ColumnName = "info", ColumnDataType = "text", IsNullable = true)]
     public string Info { get; init; } = string.Empty;
 
     /// <summary>
     ///     进程启动时间，Unix 秒
     /// </summary>
-    [SugarColumn(ColumnName = "started_at", IsNullable = false)]
+    [SugarColumn(ColumnName = "started_at", IsNullable = true)]
     public long StartedAt { get; init; }
 
     /// <summary>
     ///     最近一次心跳时间，Unix 秒；与当前时间相差超过 90 秒即视为离线
     /// </summary>
-    [SugarColumn(ColumnName = "last_seen_at", IsNullable = false)]
+    [SugarColumn(ColumnName = "last_seen_at", IsNullable = true)]
     public long LastSeenAt { get; init; }
 
     /// <summary>
     ///     行创建时间，Unix 秒
     /// </summary>
-    [SugarColumn(ColumnName = "created_at", IsNullable = false)]
+    [SugarColumn(ColumnName = "created_at", IsNullable = true)]
     public long CreatedAt { get; init; }
 
     /// <summary>
     ///     行更新时间，Unix 秒，每次心跳都会刷新
     /// </summary>
-    [SugarColumn(ColumnName = "updated_at", IsNullable = false)]
+    [SugarColumn(ColumnName = "updated_at", IsNullable = true)]
     public long UpdatedAt { get; init; }
 }

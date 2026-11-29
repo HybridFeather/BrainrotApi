@@ -21,78 +21,78 @@ public class QuotaDataEntity
     /// <summary>
     ///     统计归属的用户 id
     /// </summary>
-    [SugarColumn(ColumnName = "user_id", IsNullable = false)]
+    [SugarColumn(ColumnName = "user_id", IsNullable = true)]
     public int UserId { get; init; }
 
     /// <summary>
     ///     统计归属的用户名
     /// </summary>
-    [SugarColumn(ColumnName = "username", Length = 64, IsNullable = false)]
+    [SugarColumn(ColumnName = "username", Length = 64, IsNullable = true)]
     public string Username { get; init; } = string.Empty;
 
     /// <summary>
     ///     被统计的模型名称
     /// </summary>
-    [SugarColumn(ColumnName = "model_name", Length = 64, IsNullable = false)]
+    [SugarColumn(ColumnName = "model_name", Length = 64, IsNullable = true)]
     public string ModelName { get; init; } = string.Empty;
 
     /// <summary>
     ///     统计时段起点，按 3600 秒取整后的 Unix 秒
     /// </summary>
-    [SugarColumn(ColumnName = "created_at", IsNullable = false)]
+    [SugarColumn(ColumnName = "created_at", IsNullable = true)]
     public long CreatedAt { get; init; }
 
     /// <summary>
     ///     本次调用使用的用户分组
     /// </summary>
-    [SugarColumn(ColumnName = "use_group", Length = 64, IsNullable = false)]
+    [SugarColumn(ColumnName = "use_group", Length = 64, IsNullable = true)]
     public string UseGroup { get; init; } = string.Empty;
 
     /// <summary>
     ///     使用过的令牌 id
     /// </summary>
-    [SugarColumn(ColumnName = "token_id", IsNullable = false)]
+    [SugarColumn(ColumnName = "token_id", IsNullable = true)]
     public int TokenId { get; init; }
 
     /// <summary>
     ///     命中的渠道 id
     /// </summary>
-    [SugarColumn(ColumnName = "channel_id", IsNullable = false)]
+    [SugarColumn(ColumnName = "channel_id", IsNullable = true)]
     public int ChannelId { get; init; }
 
     /// <summary>
     ///     产生这条统计的节点名，多节点部署时用于区分来源
     /// </summary>
-    [SugarColumn(ColumnName = "node_name", Length = 64, IsNullable = false)]
+    [SugarColumn(ColumnName = "node_name", Length = 64, IsNullable = true)]
     public string NodeName { get; init; } = string.Empty;
 
     /// <summary>
     ///     该时段消耗的 token 总数
     /// </summary>
-    [SugarColumn(ColumnName = "token_used", IsNullable = false)]
+    [SugarColumn(ColumnName = "token_used", IsNullable = true)]
     public int TokenUsed { get; init; }
 
     /// <summary>
     ///     该时段的请求次数
     /// </summary>
-    [SugarColumn(ColumnName = "count", IsNullable = false)]
+    [SugarColumn(ColumnName = "count", IsNullable = true)]
     public int Count { get; init; }
 
     /// <summary>
     ///     该时段消耗的额度
     /// </summary>
-    [SugarColumn(ColumnName = "quota", IsNullable = false)]
+    [SugarColumn(ColumnName = "quota", IsNullable = true)]
     public int Quota { get; init; }
 
     /// <summary>
     ///     命中提示缓存的读入 token 数
     /// </summary>
-    [SugarColumn(ColumnName = "cache_read_tokens", IsNullable = false)]
+    [SugarColumn(ColumnName = "cache_read_tokens", IsNullable = true)]
     public long CacheReadTokens { get; init; }
 
     /// <summary>
     ///     写入提示缓存的 token 数
     /// </summary>
-    [SugarColumn(ColumnName = "cache_creation_tokens", IsNullable = false)]
+    [SugarColumn(ColumnName = "cache_creation_tokens", IsNullable = true)]
     public long CacheCreationTokens { get; init; }
 }

@@ -21,6 +21,6 @@ public class OptionEntity
     /// <summary>
     ///     配置项取值；布尔与数值同样以字符串保存，倍率、分组这类结构化配置则存序列化后的 JSON 文本
     /// </summary>
-    [SugarColumn(ColumnName = "value", IsNullable = false)]
+    [SugarColumn(ColumnName = "value", IsNullable = true)]
     public string Value { get; init; } = string.Empty;
 }

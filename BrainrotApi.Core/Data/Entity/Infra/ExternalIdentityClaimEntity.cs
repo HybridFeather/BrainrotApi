@@ -39,6 +39,6 @@ public class ExternalIdentityClaimEntity
     /// <summary>
     ///     认领时间
     /// </summary>
-    [SugarColumn(ColumnName = "created_at", IsNullable = false)]
+    [SugarColumn(ColumnName = "created_at", IsNullable = true)]
     public DateTime CreatedAt { get; init; }
 }

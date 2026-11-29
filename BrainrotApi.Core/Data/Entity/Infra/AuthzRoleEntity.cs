@@ -34,36 +34,36 @@ public class AuthzRoleEntity
     /// <summary>
     ///     角色说明
     /// </summary>
-    [SugarColumn(ColumnName = "description", ColumnDataType = "text", IsNullable = false)]
+    [SugarColumn(ColumnName = "description", ColumnDataType = "text", IsNullable = true)]
     public string Description { get; init; } = string.Empty;
 
     /// <summary>
     ///     是否为内置角色，内置角色不随种子重置被改写
     /// </summary>
-    [SugarColumn(ColumnName = "built_in", IsNullable = false)]
+    [SugarColumn(ColumnName = "built_in", IsNullable = true)]
     public bool BuiltIn { get; init; }
 
     /// <summary>
     ///     是否启用
     /// </summary>
-    [SugarColumn(ColumnName = "enabled", IsNullable = false)]
+    [SugarColumn(ColumnName = "enabled", IsNullable = true)]
     public bool Enabled { get; init; }
 
     /// <summary>
     ///     显示顺序，值小的排在前面
     /// </summary>
-    [SugarColumn(ColumnName = "sort", IsNullable = false)]
+    [SugarColumn(ColumnName = "sort", IsNullable = true)]
     public int Sort { get; init; }
 
     /// <summary>
     ///     创建时间，Unix 秒
     /// </summary>
-    [SugarColumn(ColumnName = "created_at", IsNullable = false)]
+    [SugarColumn(ColumnName = "created_at", IsNullable = true)]
     public long CreatedAt { get; init; }
 
     /// <summary>
     ///     最后更新时间，Unix 秒
     /// </summary>
-    [SugarColumn(ColumnName = "updated_at", IsNullable = false)]
+    [SugarColumn(ColumnName = "updated_at", IsNullable = true)]
     public long UpdatedAt { get; init; }
 }

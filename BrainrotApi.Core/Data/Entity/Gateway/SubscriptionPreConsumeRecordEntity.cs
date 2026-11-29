@@ -21,19 +21,19 @@ public class SubscriptionPreConsumeRecordEntity
     /// <summary>
     ///     请求 id，全局唯一，用于识别同一请求的重复预扣
     /// </summary>
-    [SugarColumn(ColumnName = "request_id", Length = 64, IsNullable = false)]
+    [SugarColumn(ColumnName = "request_id", Length = 64, IsNullable = true)]
     public string RequestId { get; init; } = string.Empty;
 
     /// <summary>
     ///     发起请求的用户 id
     /// </summary>
-    [SugarColumn(ColumnName = "user_id", IsNullable = false)]
+    [SugarColumn(ColumnName = "user_id", IsNullable = true)]
     public int UserId { get; init; }
 
     /// <summary>
     ///     本次预扣实际扣减的用户订阅 id
     /// </summary>
-    [SugarColumn(ColumnName = "user_subscription_id", IsNullable = false)]
+    [SugarColumn(ColumnName = "user_subscription_id", IsNullable = true)]
     public int UserSubscriptionId { get; init; }
 
     /// <summary>
@@ -45,18 +45,18 @@ public class SubscriptionPreConsumeRecordEntity
     /// <summary>
     ///     记录状态：consumed 已扣减、refunded 已退款
     /// </summary>
-    [SugarColumn(ColumnName = "status", Length = 32, IsNullable = false)]
+    [SugarColumn(ColumnName = "status", Length = 32, IsNullable = true)]
     public string Status { get; init; } = string.Empty;
 
     /// <summary>
     ///     创建时间，Unix 秒
     /// </summary>
-    [SugarColumn(ColumnName = "created_at", IsNullable = false)]
+    [SugarColumn(ColumnName = "created_at", IsNullable = true)]
     public long CreatedAt { get; init; }
 
     /// <summary>
     ///     最后更新时间，Unix 秒；清理过期幂等记录时按它筛选
     /// </summary>
-    [SugarColumn(ColumnName = "updated_at", IsNullable = false)]
+    [SugarColumn(ColumnName = "updated_at", IsNullable = true)]
     public long UpdatedAt { get; init; }
 }

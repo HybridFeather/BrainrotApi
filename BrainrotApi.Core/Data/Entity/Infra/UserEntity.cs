@@ -22,7 +22,7 @@ public class UserEntity
     /// <summary>
     ///     用户名
     /// </summary>
-    [SugarColumn(ColumnName = "username", Length = 64, IsNullable = false)]
+    [SugarColumn(ColumnName = "username", Length = 64, IsNullable = true)]
     public string Username { get; init; } = string.Empty;
 
     /// <summary>
@@ -40,7 +40,7 @@ public class UserEntity
     /// <summary>
     ///     旧版等级值，已被 role_id 取代，仅为兼容存量数据保留
     /// </summary>
-    [SugarColumn(ColumnName = "role", IsNullable = false)]
+    [SugarColumn(ColumnName = "role", IsNullable = true)]
     public int Role { get; init; } = Roles.Common;
 
     /// <summary>
@@ -52,7 +52,7 @@ public class UserEntity
     /// <summary>
     ///     用户状态
     /// </summary>
-    [SugarColumn(ColumnName = "status", IsNullable = false)]
+    [SugarColumn(ColumnName = "status", IsNullable = true)]
     public UserStatus Status { get; init; } = UserStatus.Enabled;
 
     /// <summary>
@@ -64,19 +64,19 @@ public class UserEntity
     /// <summary>
     ///     剩余额度
     /// </summary>
-    [SugarColumn(ColumnName = "quota", IsNullable = false)]
+    [SugarColumn(ColumnName = "quota", IsNullable = true)]
     public int Quota { get; init; }
 
     /// <summary>
     ///     已用额度
     /// </summary>
-    [SugarColumn(ColumnName = "used_quota", IsNullable = false)]
+    [SugarColumn(ColumnName = "used_quota", IsNullable = true)]
     public int UsedQuota { get; init; }
 
     /// <summary>
     ///     请求次数
     /// </summary>
-    [SugarColumn(ColumnName = "request_count", IsNullable = false)]
+    [SugarColumn(ColumnName = "request_count", IsNullable = true)]
     public int RequestCount { get; init; }
 
     /// <summary>
@@ -88,13 +88,13 @@ public class UserEntity
     /// <summary>
     ///     创建时间，Unix 秒
     /// </summary>
-    [SugarColumn(ColumnName = "created_at", IsNullable = false)]
+    [SugarColumn(ColumnName = "created_at", IsNullable = true)]
     public long CreatedAt { get; init; }
 
     /// <summary>
     ///     最后登录时间，Unix 秒
     /// </summary>
-    [SugarColumn(ColumnName = "last_login_at", IsNullable = false)]
+    [SugarColumn(ColumnName = "last_login_at", IsNullable = true)]
     public long LastLoginAt { get; init; }
 
     /// <summary>

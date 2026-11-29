@@ -33,37 +33,37 @@ public class AuthFlowEntity
     /// <summary>
     ///     流程绑定的外部提供方标识，为空表示不限定提供方
     /// </summary>
-    [SugarColumn(ColumnName = "provider", Length = 64, IsNullable = false)]
+    [SugarColumn(ColumnName = "provider", Length = 64, IsNullable = true)]
     public string Provider { get; init; } = string.Empty;
 
     /// <summary>
     ///     流程意图，取 login、bind、verify 之一，决定消费后走哪条分支
     /// </summary>
-    [SugarColumn(ColumnName = "intent", Length = 16, IsNullable = false)]
+    [SugarColumn(ColumnName = "intent", Length = 16, IsNullable = true)]
     public string Intent { get; init; } = string.Empty;
 
     /// <summary>
     ///     流程绑定的用户，未绑定到具体用户时为 0
     /// </summary>
-    [SugarColumn(ColumnName = "user_id", IsNullable = false)]
+    [SugarColumn(ColumnName = "user_id", IsNullable = true)]
     public int UserId { get; init; }
 
     /// <summary>
     ///     发起流程的会话标识，用于把一次性动作锁死在原会话上
     /// </summary>
-    [SugarColumn(ColumnName = "session_id", Length = 64, IsNullable = false)]
+    [SugarColumn(ColumnName = "session_id", Length = 64, IsNullable = true)]
     public string SessionId { get; init; } = string.Empty;
 
     /// <summary>
     ///     流程自带的 JSON 载荷，由消费方解析后决定后续动作
     /// </summary>
-    [SugarColumn(ColumnName = "payload", ColumnDataType = "text", IsNullable = false)]
+    [SugarColumn(ColumnName = "payload", ColumnDataType = "text", IsNullable = true)]
     public string Payload { get; init; } = string.Empty;
 
     /// <summary>
     ///     创建时间
     /// </summary>
-    [SugarColumn(ColumnName = "created_at", IsNullable = false)]
+    [SugarColumn(ColumnName = "created_at", IsNullable = true)]
     public DateTime CreatedAt { get; init; }
 
     /// <summary>

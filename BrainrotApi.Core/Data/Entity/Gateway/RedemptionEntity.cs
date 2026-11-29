@@ -22,49 +22,49 @@ public class RedemptionEntity
     /// <summary>
     ///     兑换码生成者的用户 id，0 表示系统生成、不属于任何用户
     /// </summary>
-    [SugarColumn(ColumnName = "user_id", IsNullable = false)]
+    [SugarColumn(ColumnName = "user_id", IsNullable = true)]
     public int UserId { get; init; }
 
     /// <summary>
     ///     兑换码明文，全局唯一，用户凭它充值
     /// </summary>
-    [SugarColumn(ColumnName = "key", Length = 32, IsNullable = false)]
+    [SugarColumn(ColumnName = "key", Length = 32, IsNullable = true)]
     public string Key { get; init; } = string.Empty;
 
     /// <summary>
     ///     兑换码状态：1 可用、2 已禁用、3 已使用
     /// </summary>
-    [SugarColumn(ColumnName = "status", IsNullable = false)]
+    [SugarColumn(ColumnName = "status", IsNullable = true)]
     public int Status { get; init; }
 
     /// <summary>
     ///     兑换码名称，供管理端检索识别
     /// </summary>
-    [SugarColumn(ColumnName = "name", IsNullable = false)]
+    [SugarColumn(ColumnName = "name", IsNullable = true)]
     public string Name { get; init; } = string.Empty;
 
     /// <summary>
     ///     兑换成功后一次性加到钱包的额度
     /// </summary>
-    [SugarColumn(ColumnName = "quota", IsNullable = false)]
+    [SugarColumn(ColumnName = "quota", IsNullable = true)]
     public int Quota { get; init; }
 
     /// <summary>
     ///     创建时间，Unix 秒
     /// </summary>
-    [SugarColumn(ColumnName = "created_time", IsNullable = false)]
+    [SugarColumn(ColumnName = "created_time", IsNullable = true)]
     public long CreatedTime { get; init; }
 
     /// <summary>
     ///     核销时间，Unix 秒；未核销为 0
     /// </summary>
-    [SugarColumn(ColumnName = "redeemed_time", IsNullable = false)]
+    [SugarColumn(ColumnName = "redeemed_time", IsNullable = true)]
     public long RedeemedTime { get; init; }
 
     /// <summary>
     ///     核销该兑换码的用户 id，未核销为 0
     /// </summary>
-    [SugarColumn(ColumnName = "used_user_id", IsNullable = false)]
+    [SugarColumn(ColumnName = "used_user_id", IsNullable = true)]
     public int UsedUserId { get; init; }
 
     /// <summary>
@@ -76,6 +76,6 @@ public class RedemptionEntity
     /// <summary>
     ///     过期时间，Unix 秒；0 表示永不过期
     /// </summary>
-    [SugarColumn(ColumnName = "expired_time", IsNullable = false)]
+    [SugarColumn(ColumnName = "expired_time", IsNullable = true)]
     public long ExpiredTime { get; init; }
 }

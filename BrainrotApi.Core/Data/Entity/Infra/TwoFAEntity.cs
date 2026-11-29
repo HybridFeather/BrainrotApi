@@ -33,13 +33,13 @@ public class TwoFAEntity
     /// <summary>
     ///     是否已完成启用；未启用时校验一律不通过
     /// </summary>
-    [SugarColumn(ColumnName = "is_enabled", IsNullable = false)]
+    [SugarColumn(ColumnName = "is_enabled", IsNullable = true)]
     public bool IsEnabled { get; init; }
 
     /// <summary>
     ///     连续校验失败次数，达到上限后开始锁定
     /// </summary>
-    [SugarColumn(ColumnName = "failed_attempts", IsNullable = false)]
+    [SugarColumn(ColumnName = "failed_attempts", IsNullable = true)]
     public int FailedAttempts { get; init; }
 
     /// <summary>
@@ -57,13 +57,13 @@ public class TwoFAEntity
     /// <summary>
     ///     创建时间
     /// </summary>
-    [SugarColumn(ColumnName = "created_at", IsNullable = false)]
+    [SugarColumn(ColumnName = "created_at", IsNullable = true)]
     public DateTime CreatedAt { get; init; }
 
     /// <summary>
     ///     更新时间
     /// </summary>
-    [SugarColumn(ColumnName = "updated_at", IsNullable = false)]
+    [SugarColumn(ColumnName = "updated_at", IsNullable = true)]
     public DateTime UpdatedAt { get; init; }
 
     /// <summary>

@@ -63,13 +63,13 @@ public class SubscriptionPlanEntity
     /// <summary>
     ///     套餐是否上架可售
     /// </summary>
-    [SugarColumn(ColumnName = "enabled", IsNullable = false)]
+    [SugarColumn(ColumnName = "enabled", IsNullable = true)]
     public bool Enabled { get; init; }
 
     /// <summary>
     ///     套餐列表排序值，越小越靠前
     /// </summary>
-    [SugarColumn(ColumnName = "sort_order", IsNullable = false)]
+    [SugarColumn(ColumnName = "sort_order", IsNullable = true)]
     public int SortOrder { get; init; }
 
     /// <summary>
@@ -105,7 +105,7 @@ public class SubscriptionPlanEntity
     /// <summary>
     ///     单个用户可购买该套餐的次数上限，0 表示不限
     /// </summary>
-    [SugarColumn(ColumnName = "max_purchase_per_user", IsNullable = false)]
+    [SugarColumn(ColumnName = "max_purchase_per_user", IsNullable = true)]
     public int MaxPurchasePerUser { get; init; }
 
     /// <summary>
@@ -141,12 +141,12 @@ public class SubscriptionPlanEntity
     /// <summary>
     ///     创建时间，Unix 秒
     /// </summary>
-    [SugarColumn(ColumnName = "created_at", IsNullable = false)]
+    [SugarColumn(ColumnName = "created_at", IsNullable = true)]
     public long CreatedAt { get; init; }
 
     /// <summary>
     ///     最后更新时间，Unix 秒
     /// </summary>
-    [SugarColumn(ColumnName = "updated_at", IsNullable = false)]
+    [SugarColumn(ColumnName = "updated_at", IsNullable = true)]
     public long UpdatedAt { get; init; }
 }

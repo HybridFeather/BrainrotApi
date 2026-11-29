@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using SqlSugar;
 
 namespace BrainrotApi.Core.Data.Entity.Gateway;
@@ -33,25 +34,25 @@ public class PrefillGroupEntity
     /// <summary>
     ///     组内条目，JSON 数组文本，例如 <c>["gpt-4o","gpt-3.5-turbo"]</c>
     /// </summary>
-    [SugarColumn(ColumnName = "items", ColumnDataType = "jsonb", IsNullable = true)]
-    public string? Items { get; init; }
+    [SugarColumn(ColumnName = "items", ColumnDataType = "json", IsJson = true, IsNullable = true)]
+    public JsonArray Items { get; init; } = [];
 
     /// <summary>
     ///     组描述
     /// </summary>
-    [SugarColumn(ColumnName = "description", Length = 255, IsNullable = false)]
+    [SugarColumn(ColumnName = "description", Length = 255, IsNullable = true)]
     public string Description { get; init; } = string.Empty;
 
     /// <summary>
     ///     创建时间，Unix 秒
     /// </summary>
-    [SugarColumn(ColumnName = "created_time", IsNullable = false)]
+    [SugarColumn(ColumnName = "created_time", IsNullable = true)]
     public long CreatedTime { get; init; }
 
     /// <summary>
     ///     更新时间，Unix 秒，列表按此倒序展示
     /// </summary>
-    [SugarColumn(ColumnName = "updated_time", IsNullable = false)]
+    [SugarColumn(ColumnName = "updated_time", IsNullable = true)]
     public long UpdatedTime { get; init; }
 
     /// <summary>

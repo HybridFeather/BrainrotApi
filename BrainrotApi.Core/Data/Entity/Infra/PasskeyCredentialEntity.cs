@@ -29,7 +29,7 @@ public class PasskeyCredentialEntity
     ///     注册时使用的依赖方标识，绑定后不允许换成别的域
     /// </summary>
     [SugarColumn(ColumnName = "rp_id", Length = 253, IsNullable = true)]
-    public string? RpId { get; init; }
+    public string RpId { get; init; } = string.Empty;
 
     /// <summary>
     ///     凭据 ID 的 base64 文本，全局唯一，登录断言靠它定位记录
@@ -46,61 +46,61 @@ public class PasskeyCredentialEntity
     /// <summary>
     ///     注册时的认证器证明类型
     /// </summary>
-    [SugarColumn(ColumnName = "attestation_type", Length = 255, IsNullable = false)]
+    [SugarColumn(ColumnName = "attestation_type", Length = 255, IsNullable = true)]
     public string AttestationType { get; init; } = string.Empty;
 
     /// <summary>
     ///     认证器型号标识的 base64 文本
     /// </summary>
-    [SugarColumn(ColumnName = "aaguid", Length = 512, IsNullable = false)]
+    [SugarColumn(ColumnName = "aaguid", Length = 512, IsNullable = true)]
     public string Aaguid { get; init; } = string.Empty;
 
     /// <summary>
     ///     最近一次断言返回的签名计数器，用来发现凭据被复制到别的认证器
     /// </summary>
-    [SugarColumn(ColumnName = "sign_count", IsNullable = false)]
+    [SugarColumn(ColumnName = "sign_count", IsNullable = true)]
     public int SignCount { get; init; }
 
     /// <summary>
     ///     是否已触发克隆告警，即计数器出现回退
     /// </summary>
-    [SugarColumn(ColumnName = "clone_warning", IsNullable = false)]
+    [SugarColumn(ColumnName = "clone_warning", IsNullable = true)]
     public bool CloneWarning { get; init; }
 
     /// <summary>
     ///     断言时认证器是否确认用户在场
     /// </summary>
-    [SugarColumn(ColumnName = "user_present", IsNullable = false)]
+    [SugarColumn(ColumnName = "user_present", IsNullable = true)]
     public bool UserPresent { get; init; }
 
     /// <summary>
     ///     断言时认证器是否确认用户已通过本地验证（指纹、PIN 等）
     /// </summary>
-    [SugarColumn(ColumnName = "user_verified", IsNullable = false)]
+    [SugarColumn(ColumnName = "user_verified", IsNullable = true)]
     public bool UserVerified { get; init; }
 
     /// <summary>
     ///     凭据是否允许被认证器备份
     /// </summary>
-    [SugarColumn(ColumnName = "backup_eligible", IsNullable = false)]
+    [SugarColumn(ColumnName = "backup_eligible", IsNullable = true)]
     public bool BackupEligible { get; init; }
 
     /// <summary>
     ///     凭据当前是否处于已备份状态
     /// </summary>
-    [SugarColumn(ColumnName = "backup_state", IsNullable = false)]
+    [SugarColumn(ColumnName = "backup_state", IsNullable = true)]
     public bool BackupState { get; init; }
 
     /// <summary>
     ///     认证器支持的传输方式列表 JSON 文本，注册时写入，断言路径不修改
     /// </summary>
-    [SugarColumn(ColumnName = "transports", ColumnDataType = "text", IsNullable = false)]
+    [SugarColumn(ColumnName = "transports", ColumnDataType = "text", IsNullable = true)]
     public string Transports { get; init; } = string.Empty;
 
     /// <summary>
     ///     认证器附着形态，platform 或 cross-platform
     /// </summary>
-    [SugarColumn(ColumnName = "attachment", Length = 32, IsNullable = false)]
+    [SugarColumn(ColumnName = "attachment", Length = 32, IsNullable = true)]
     public string Attachment { get; init; } = string.Empty;
 
     /// <summary>
@@ -112,13 +112,13 @@ public class PasskeyCredentialEntity
     /// <summary>
     ///     创建时间
     /// </summary>
-    [SugarColumn(ColumnName = "created_at", IsNullable = false)]
+    [SugarColumn(ColumnName = "created_at", IsNullable = true)]
     public DateTime CreatedAt { get; init; }
 
     /// <summary>
     ///     更新时间
     /// </summary>
-    [SugarColumn(ColumnName = "updated_at", IsNullable = false)]
+    [SugarColumn(ColumnName = "updated_at", IsNullable = true)]
     public DateTime UpdatedAt { get; init; }
 
     /// <summary>

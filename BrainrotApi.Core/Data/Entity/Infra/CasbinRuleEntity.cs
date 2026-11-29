@@ -22,42 +22,42 @@ public class CasbinRuleEntity
     /// <summary>
     ///     策略类型，p 为授权策略、g 为角色继承；现行授权模型只用 p
     /// </summary>
-    [SugarColumn(ColumnName = "ptype", Length = 100, IsNullable = false)]
+    [SugarColumn(ColumnName = "ptype", Length = 100, IsNullable = true)]
     public string Ptype { get; init; } = string.Empty;
 
     /// <summary>
     ///     第一个策略字段，p 策略里是被授权主体，形如 role:admin 或 user:42
     /// </summary>
-    [SugarColumn(ColumnName = "v0", Length = 100, IsNullable = false)]
+    [SugarColumn(ColumnName = "v0", Length = 100, IsNullable = true)]
     public string V0 { get; init; } = string.Empty;
 
     /// <summary>
     ///     第二个策略字段，p 策略里是受控资源，形如 channel:read
     /// </summary>
-    [SugarColumn(ColumnName = "v1", Length = 100, IsNullable = false)]
+    [SugarColumn(ColumnName = "v1", Length = 100, IsNullable = true)]
     public string V1 { get; init; } = string.Empty;
 
     /// <summary>
     ///     第三个策略字段，p 策略里是动作，形如 read 或 write
     /// </summary>
-    [SugarColumn(ColumnName = "v2", Length = 100, IsNullable = false)]
+    [SugarColumn(ColumnName = "v2", Length = 100, IsNullable = true)]
     public string V2 { get; init; } = string.Empty;
 
     /// <summary>
     ///     第四个策略字段，p 策略里是效果取值 allow 或 deny，空值按 allow 处理
     /// </summary>
-    [SugarColumn(ColumnName = "v3", Length = 100, IsNullable = false)]
+    [SugarColumn(ColumnName = "v3", Length = 100, IsNullable = true)]
     public string V3 { get; init; } = string.Empty;
 
     /// <summary>
     ///     第五个策略字段，旧版数据范围标记；非空且不为 all 时该规则按拒绝加载
     /// </summary>
-    [SugarColumn(ColumnName = "v4", Length = 100, IsNullable = false)]
+    [SugarColumn(ColumnName = "v4", Length = 100, IsNullable = true)]
     public string V4 { get; init; } = string.Empty;
 
     /// <summary>
     ///     第六个策略字段，旧版资源归属标记；有值时同样让该规则按拒绝加载
     /// </summary>
-    [SugarColumn(ColumnName = "v5", Length = 100, IsNullable = false)]
+    [SugarColumn(ColumnName = "v5", Length = 100, IsNullable = true)]
     public string V5 { get; init; } = string.Empty;
 }

@@ -21,13 +21,13 @@ public class UserSubscriptionEntity
     /// <summary>
     ///     订阅归属的用户 id
     /// </summary>
-    [SugarColumn(ColumnName = "user_id", IsNullable = false)]
+    [SugarColumn(ColumnName = "user_id", IsNullable = true)]
     public int UserId { get; init; }
 
     /// <summary>
     ///     来源订阅套餐 id
     /// </summary>
-    [SugarColumn(ColumnName = "plan_id", IsNullable = false)]
+    [SugarColumn(ColumnName = "plan_id", IsNullable = true)]
     public int PlanId { get; init; }
 
     /// <summary>
@@ -45,19 +45,19 @@ public class UserSubscriptionEntity
     /// <summary>
     ///     订阅生效时间，Unix 秒
     /// </summary>
-    [SugarColumn(ColumnName = "start_time", IsNullable = false)]
+    [SugarColumn(ColumnName = "start_time", IsNullable = true)]
     public long StartTime { get; init; }
 
     /// <summary>
     ///     订阅到期时间，Unix 秒
     /// </summary>
-    [SugarColumn(ColumnName = "end_time", IsNullable = false)]
+    [SugarColumn(ColumnName = "end_time", IsNullable = true)]
     public long EndTime { get; init; }
 
     /// <summary>
     ///     订阅状态：active 生效中、expired 已过期、cancelled 已取消
     /// </summary>
-    [SugarColumn(ColumnName = "status", Length = 32, IsNullable = false)]
+    [SugarColumn(ColumnName = "status", Length = 32, IsNullable = true)]
     public string Status { get; init; } = string.Empty;
 
     /// <summary>
@@ -69,13 +69,13 @@ public class UserSubscriptionEntity
     /// <summary>
     ///     最近一次额度重置时间，Unix 秒；0 表示从未重置
     /// </summary>
-    [SugarColumn(ColumnName = "last_reset_time", IsNullable = false)]
+    [SugarColumn(ColumnName = "last_reset_time", IsNullable = true)]
     public long LastResetTime { get; init; }
 
     /// <summary>
     ///     下次额度重置时间，Unix 秒；0 表示不再重置
     /// </summary>
-    [SugarColumn(ColumnName = "next_reset_time", IsNullable = false)]
+    [SugarColumn(ColumnName = "next_reset_time", IsNullable = true)]
     public long NextResetTime { get; init; }
 
     /// <summary>
@@ -99,18 +99,18 @@ public class UserSubscriptionEntity
     /// <summary>
     ///     本订阅额度用尽后是否允许回落到钱包余额，取自套餐快照
     /// </summary>
-    [SugarColumn(ColumnName = "allow_wallet_overflow", IsNullable = false)]
+    [SugarColumn(ColumnName = "allow_wallet_overflow", IsNullable = true)]
     public bool AllowWalletOverflow { get; init; }
 
     /// <summary>
     ///     创建时间，Unix 秒
     /// </summary>
-    [SugarColumn(ColumnName = "created_at", IsNullable = false)]
+    [SugarColumn(ColumnName = "created_at", IsNullable = true)]
     public long CreatedAt { get; init; }
 
     /// <summary>
     ///     最后更新时间，Unix 秒
     /// </summary>
-    [SugarColumn(ColumnName = "updated_at", IsNullable = false)]
+    [SugarColumn(ColumnName = "updated_at", IsNullable = true)]
     public long UpdatedAt { get; init; }
 }

@@ -39,6 +39,6 @@ public class UserOAuthBindingEntity
     /// <summary>
     ///     创建时间
     /// </summary>
-    [SugarColumn(ColumnName = "created_at", IsNullable = false)]
+    [SugarColumn(ColumnName = "created_at", IsNullable = true)]
     public DateTime CreatedAt { get; init; }
 }

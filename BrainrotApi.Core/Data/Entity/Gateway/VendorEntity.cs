@@ -28,31 +28,31 @@ public class VendorEntity
     /// <summary>
     ///     供应商描述
     /// </summary>
-    [SugarColumn(ColumnName = "description", ColumnDataType = "text", IsNullable = false)]
+    [SugarColumn(ColumnName = "description", ColumnDataType = "text", IsNullable = true)]
     public string Description { get; init; } = string.Empty;
 
     /// <summary>
     ///     图标名，取 <c>@lobehub/icons</c> 的图标标识，前端可直接渲染
     /// </summary>
-    [SugarColumn(ColumnName = "icon", Length = 128, IsNullable = false)]
+    [SugarColumn(ColumnName = "icon", Length = 128, IsNullable = true)]
     public string Icon { get; init; } = string.Empty;
 
     /// <summary>
     ///     状态：1 启用
     /// </summary>
-    [SugarColumn(ColumnName = "status", IsNullable = false)]
+    [SugarColumn(ColumnName = "status", IsNullable = true)]
     public int Status { get; init; }
 
     /// <summary>
     ///     创建时间，Unix 秒
     /// </summary>
-    [SugarColumn(ColumnName = "created_time", IsNullable = false)]
+    [SugarColumn(ColumnName = "created_time", IsNullable = true)]
     public long CreatedTime { get; init; }
 
     /// <summary>
     ///     更新时间，Unix 秒
     /// </summary>
-    [SugarColumn(ColumnName = "updated_time", IsNullable = false)]
+    [SugarColumn(ColumnName = "updated_time", IsNullable = true)]
     public long UpdatedTime { get; init; }
 
     /// <summary>

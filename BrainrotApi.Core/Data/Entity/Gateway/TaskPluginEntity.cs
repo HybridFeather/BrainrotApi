@@ -51,7 +51,7 @@ public class TaskPluginEntity
     /// <summary>
     ///     插件图标，以 data URI 存放；只通过图标接口单独下发，不进列表与详情响应
     /// </summary>
-    [SugarColumn(ColumnName = "icon", ColumnDataType = "text", IsNullable = false)]
+    [SugarColumn(ColumnName = "icon", ColumnDataType = "text", IsNullable = true)]
     public string Icon { get; init; } = string.Empty;
 
     /// <summary>
@@ -75,6 +75,6 @@ public class TaskPluginEntity
     /// <summary>
     ///     备注
     /// </summary>
-    [SugarColumn(ColumnName = "remark", ColumnDataType = "text", IsNullable = false)]
+    [SugarColumn(ColumnName = "remark", ColumnDataType = "text", IsNullable = true)]
     public string Remark { get; init; } = string.Empty;
 }

@@ -34,108 +34,108 @@ public class CustomOAuthProviderEntity
     /// <summary>
     ///     图标名，取图标库里的标识
     /// </summary>
-    [SugarColumn(ColumnName = "icon", Length = 128, IsNullable = false)]
+    [SugarColumn(ColumnName = "icon", Length = 128, IsNullable = true)]
     public string Icon { get; init; } = string.Empty;
 
     /// <summary>
     ///     是否启用，未启用的提供方不出现在登录选项里
     /// </summary>
-    [SugarColumn(ColumnName = "enabled", IsNullable = false)]
+    [SugarColumn(ColumnName = "enabled", IsNullable = true)]
     public bool Enabled { get; init; }
 
     /// <summary>
     ///     OAuth 客户端 ID
     /// </summary>
-    [SugarColumn(ColumnName = "client_id", Length = 256, IsNullable = false)]
+    [SugarColumn(ColumnName = "client_id", Length = 256, IsNullable = true)]
     public string ClientId { get; init; } = string.Empty;
 
     /// <summary>
     ///     OAuth 客户端密钥，不返回给前端
     /// </summary>
-    [SugarColumn(ColumnName = "client_secret", Length = 512, IsNullable = false)]
+    [SugarColumn(ColumnName = "client_secret", Length = 512, IsNullable = true)]
     public string ClientSecret { get; init; } = string.Empty;
 
     /// <summary>
     ///     授权端点地址，浏览器会跳转到这里
     /// </summary>
-    [SugarColumn(ColumnName = "authorization_endpoint", Length = 512, IsNullable = false)]
+    [SugarColumn(ColumnName = "authorization_endpoint", Length = 512, IsNullable = true)]
     public string AuthorizationEndpoint { get; init; } = string.Empty;
 
     /// <summary>
     ///     换取令牌的端点地址
     /// </summary>
-    [SugarColumn(ColumnName = "token_endpoint", Length = 512, IsNullable = false)]
+    [SugarColumn(ColumnName = "token_endpoint", Length = 512, IsNullable = true)]
     public string TokenEndpoint { get; init; } = string.Empty;
 
     /// <summary>
     ///     拉取用户信息的端点地址
     /// </summary>
-    [SugarColumn(ColumnName = "user_info_endpoint", Length = 512, IsNullable = false)]
+    [SugarColumn(ColumnName = "user_info_endpoint", Length = 512, IsNullable = true)]
     public string UserInfoEndpoint { get; init; } = string.Empty;
 
     /// <summary>
     ///     请求的授权范围，空格分隔
     /// </summary>
-    [SugarColumn(ColumnName = "scopes", Length = 256, IsNullable = false)]
+    [SugarColumn(ColumnName = "scopes", Length = 256, IsNullable = true)]
     public string Scopes { get; init; } = string.Empty;
 
     /// <summary>
     ///     用户信息里取用户 ID 的字段路径，默认 sub
     /// </summary>
-    [SugarColumn(ColumnName = "user_id_field", Length = 128, IsNullable = false)]
+    [SugarColumn(ColumnName = "user_id_field", Length = 128, IsNullable = true)]
     public string UserIdField { get; init; } = string.Empty;
 
     /// <summary>
     ///     用户信息里取用户名的字段路径，默认 preferred_username
     /// </summary>
-    [SugarColumn(ColumnName = "username_field", Length = 128, IsNullable = false)]
+    [SugarColumn(ColumnName = "username_field", Length = 128, IsNullable = true)]
     public string UsernameField { get; init; } = string.Empty;
 
     /// <summary>
     ///     用户信息里取显示名的字段路径，默认 name
     /// </summary>
-    [SugarColumn(ColumnName = "display_name_field", Length = 128, IsNullable = false)]
+    [SugarColumn(ColumnName = "display_name_field", Length = 128, IsNullable = true)]
     public string DisplayNameField { get; init; } = string.Empty;
 
     /// <summary>
     ///     用户信息里取邮箱的字段路径，默认 email
     /// </summary>
-    [SugarColumn(ColumnName = "email_field", Length = 128, IsNullable = false)]
+    [SugarColumn(ColumnName = "email_field", Length = 128, IsNullable = true)]
     public string EmailField { get; init; } = string.Empty;
 
     /// <summary>
     ///     OIDC 发现端点，留空表示按固定端点配置走纯 OAuth2
     /// </summary>
-    [SugarColumn(ColumnName = "well_known", Length = 512, IsNullable = false)]
+    [SugarColumn(ColumnName = "well_known", Length = 512, IsNullable = true)]
     public string WellKnown { get; init; } = string.Empty;
 
     /// <summary>
     ///     客户端认证方式，0 自动、1 参数传递、2 Basic 头
     /// </summary>
-    [SugarColumn(ColumnName = "auth_style", IsNullable = false)]
+    [SugarColumn(ColumnName = "auth_style", IsNullable = true)]
     public int AuthStyle { get; init; }
 
     /// <summary>
     ///     访问策略的 JSON 文本，按用户信息里的字段决定是否放行
     /// </summary>
-    [SugarColumn(ColumnName = "access_policy", ColumnDataType = "text", IsNullable = false)]
+    [SugarColumn(ColumnName = "access_policy", ColumnDataType = "text", IsNullable = true)]
     public string AccessPolicy { get; init; } = string.Empty;
 
     /// <summary>
     ///     策略拒绝登录时展示给用户的提示文案模板
     /// </summary>
-    [SugarColumn(ColumnName = "access_denied_message", Length = 512, IsNullable = false)]
+    [SugarColumn(ColumnName = "access_denied_message", Length = 512, IsNullable = true)]
     public string AccessDeniedMessage { get; init; } = string.Empty;
 
     /// <summary>
     ///     创建时间
     /// </summary>
-    [SugarColumn(ColumnName = "created_at", IsNullable = false)]
+    [SugarColumn(ColumnName = "created_at", IsNullable = true)]
     public DateTime CreatedAt { get; init; }
 
     /// <summary>
     ///     更新时间
     /// </summary>
-    [SugarColumn(ColumnName = "updated_at", IsNullable = false)]
+    [SugarColumn(ColumnName = "updated_at", IsNullable = true)]
     public DateTime UpdatedAt { get; init; }
 }

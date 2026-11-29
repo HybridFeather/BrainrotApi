@@ -22,24 +22,24 @@ public class SystemTaskLockEntity
     /// <summary>
     ///     被锁定的任务业务标识
     /// </summary>
-    [SugarColumn(ColumnName = "task_id", Length = 64, IsNullable = false)]
+    [SugarColumn(ColumnName = "task_id", Length = 64, IsNullable = true)]
     public string TaskId { get; init; } = string.Empty;
 
     /// <summary>
     ///     持锁的执行者标识
     /// </summary>
-    [SugarColumn(ColumnName = "locked_by", Length = 128, IsNullable = false)]
+    [SugarColumn(ColumnName = "locked_by", Length = 128, IsNullable = true)]
     public string LockedBy { get; init; } = string.Empty;
 
     /// <summary>
     ///     租约到期时间，Unix 秒；不晚于当前时间就视为锁已失效
     /// </summary>
-    [SugarColumn(ColumnName = "locked_until", IsNullable = false)]
+    [SugarColumn(ColumnName = "locked_until", IsNullable = true)]
     public long LockedUntil { get; init; }
 
     /// <summary>
     ///     更新时间，Unix 秒，每次续租都会刷新
     /// </summary>
-    [SugarColumn(ColumnName = "updated_at", IsNullable = false)]
+    [SugarColumn(ColumnName = "updated_at", IsNullable = true)]
     public long UpdatedAt { get; init; }
 }

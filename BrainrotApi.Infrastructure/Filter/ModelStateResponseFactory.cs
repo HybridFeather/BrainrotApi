@@ -1,4 +1,4 @@
-using BrainrotApi.Infrastructure.Object.DataTransfer;
+using BrainrotApi.Core.Object.DataTransfer;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 

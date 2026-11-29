@@ -1,10 +1,15 @@
 using System.Text.Json.Serialization;
 
-namespace BrainrotApi.Infrastructure.Object.DataTransfer;
+namespace BrainrotApi.Core.Object.DataTransfer;
 
 /// <summary>
-///     统一响应结构，由 CustomResultFilter 包装，控制器不得自行封装
+///     统一响应结构，字段名与 new-api 的响应体一致
 /// </summary>
+/// <remarks>
+///     管理面由 <c>CustomResultFilter</c> 统一套壳，控制器不得自行封装。
+///     放在 Core 而不是某个宿主，是因为转发面也有端点复用它（例如按渠道类型列出模型），
+///     两个宿主都不能独占这个类型。
+/// </remarks>
 public record BaseResponse<T>
 {
     /// <summary>

@@ -1,5 +1,5 @@
 using System.Net;
-using BrainrotApi.Infrastructure.Object.DataTransfer;
+using BrainrotApi.Core.Object.DataTransfer;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Logging;

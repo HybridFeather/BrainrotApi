@@ -53,7 +53,7 @@ BrainrotApi.Infrastructure/Service/
 └── Gateway/            中转服务的服务
 ```
 
-- 业务域目录名固定为 `Infra`（管理后台）与 `Gateway`（中转），与两个宿主一一对应。新增业务时先判断它属于哪一边，再决定落哪个目录，不要新建第三类域。
+- 业务域目录名固定为 `Infra`（管理后台）与 `Gateway`（中转），与两个宿主一一对应，也与 Go 的表名前缀一致：`infra_` → `Infra/`，`gateway_` → `Gateway/`。无前缀的四张表按语义定：`logs`、`subscription_plans` 归 `Gateway`（转发与计费），`casbin_rule`、`authz_roles` 归 `Infra`（权限）。新增业务时先判断它属于哪一边，再决定落哪个目录，不要新建第三类域。
 - 命名空间跟着目录走：`BrainrotApi.Core.Data.Entity.Infra`、`BrainrotApi.Core.Data.Repository.Infra`、`BrainrotApi.Infrastructure.Service.Infra`。
 - **不放占位文件**。空目录不提交，等第一个文件落到该业务域时再建目录。
 
@@ -161,8 +161,9 @@ BrainrotApi.Infrastructure/Service/
 - 实体用 `[SugarTable]` / `[SugarColumn]` 显式声明表名与列名，不要依赖名称推断。
 - **表名以 `../new-api/model/table_names.go` 为准**，不要按 GORM 默认复数推断。该文件用前缀区分归属：`infra_` 是账号与平台，`gateway_` 是转发业务；只有 `logs`、`casbin_rule`、`authz_roles` 刻意无前缀。改表名只改那一个常量文件。
 - `IsNullable` 的判定：**默认 `true`**，只有两种情况写 `false`——Go 标签里有 `not null`，或者该列是主键（主键天然非空）。不要凭 Go 是不是指针类型来判，GORM 只有显式 `not null` 才建非空列。
-- **`string` 属性一律非空并给默认值 `= string.Empty`**，可空性用 `IsNullable` 表达，不要写成 `string?`，避免空引用散落各处。
-- 值类型保留可空标记：`int?`、`long?`、`bool?`、`DateTime?`。把它们翻转成非空会把「未设置」变成 `0` / `false` / `0001-01-01`，语义就变了。
+- **实体属性一律非空**。可空性由 `IsNullable` 表达，不在 C# 类型上再加一层 `?`。
+- **唯一例外是软删列 `DeletedAt`，保留 `DateTime?`**。NULL 表示未删除、有值表示删除时间，这是两种状态；写成非空 `DateTime` 后 C# 里 `== null` 恒为 false（CS8073），SQL 里也对不上 NULL，软删过滤会静默失效。
+- 去掉可空的值类型用默认值兜底：`int` / `long` 为 0，`bool` 为 false，`DateTime` 为 `0001-01-01`。这意味着「未设置」与「零值」在 C# 侧不再可区分，判断前先确认业务允不允许。
 - **json 列必须写 `IsJson = true`**，并给一个默认值：`JsonObject` 用 `new()`，`JsonArray` 用 `[]`，形状不定的用 `JsonNode?`。`ColumnDataType` 按 Go 标签里的真实类型写（new-api 是 `type:json`，不是 `jsonb`）。不写 `IsJson` 的话 SqlSugar 会把它当普通字符串处理，写入时多一层转义，读出来是带引号的字符串——TrollArchive 踩过这个坑。
 - 复刻 `../new-api` 的既有表时**只做映射**：不改表结构、不改列名、不执行 Code-First 建表，也**不写 DDL**。表结构由 Go 版负责。只有本项目自建的、与 new-api 无关的表才允许进 `CodeFirst.InitTables<T>()`。
 - 时间字段、软删标识（`del`）等约定沿用参照项目。

@@ -72,15 +72,6 @@ public class TokenAuthFilter(
             return;
         }
 
-        // IP 白名单：配了就只放行名单内的来源
-        var clientIp = http.Connection.RemoteIpAddress;
-        if (!TokenIpWhitelist.IsAllowed(token.AllowIps, clientIp))
-        {
-            logger.LogWarning("令牌 IP 受限：令牌 {TokenId} 来源 {ClientIp}", token.Id, clientIp);
-            Reject(context, StatusCodes.Status403Forbidden, "来源 IP 不在令牌的白名单内。", "access_denied");
-            return;
-        }
-
         // 软删用户的令牌仍然存在，但必须读作无效
         var user = await userRepository.GetByIdAsync(token.UserId);
         if (user is null)
@@ -175,12 +166,11 @@ public class TokenAuthFilter(
     /// <param name="context">授权上下文</param>
     /// <param name="statusCode">HTTP 状态码</param>
     /// <param name="message">错误说明</param>
-    private static void Reject(
-        AuthorizationFilterContext context, int statusCode, string message, string code = "")
+    private static void Reject(AuthorizationFilterContext context, int statusCode, string message)
     {
         context.Result = new ObjectResult(new OpenAiErrorResponse
         {
-            Error = new OpenAiError { Message = message, Code = code }
+            Error = new OpenAiError { Message = message }
         })
         {
             StatusCode = statusCode

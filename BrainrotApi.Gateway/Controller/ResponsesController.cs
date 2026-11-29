@@ -27,8 +27,8 @@ public class ResponsesController(ResponsesService service)
     /// <returns>上游格式响应；当前尚未实现</returns>
     [HttpGet]
     [Route("")]
-    public Task<JsonNode> ResponsesAsync(JsonNode request)
-        => service.ResponsesAsync(request);
+    public Task<JsonNode> ResponsesAsync()
+        => service.ResponsesAsync();
 
     /// <summary>
     ///     Responses 压缩

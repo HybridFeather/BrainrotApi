@@ -20,7 +20,7 @@ public class FineTunesService
     /// <param name="request">上游格式请求体</param>
     /// <returns>上游格式响应</returns>
     /// <exception cref="NotSupportedException">尚未实现</exception>
-    public Task<JsonNode> ListAsync(JsonNode request)
+    public Task<JsonNode> ListAsync()
         => throw new NotSupportedException("微调任务列表尚未实现。");
 
     /// <summary>
@@ -44,7 +44,7 @@ public class FineTunesService
     /// <param name="request">上游格式请求体</param>
     /// <returns>上游格式响应</returns>
     /// <exception cref="NotSupportedException">尚未实现</exception>
-    public Task<JsonNode> InfoAsync(JsonNode request)
+    public Task<JsonNode> InfoAsync(string id)
         => throw new NotSupportedException("查询微调任务尚未实现。");
 
     /// <summary>
@@ -68,6 +68,6 @@ public class FineTunesService
     /// <param name="request">上游格式请求体</param>
     /// <returns>上游格式响应</returns>
     /// <exception cref="NotSupportedException">尚未实现</exception>
-    public Task<JsonNode> EventsAsync(JsonNode request)
+    public Task<JsonNode> EventsAsync(string id)
         => throw new NotSupportedException("微调任务事件尚未实现。");
 }

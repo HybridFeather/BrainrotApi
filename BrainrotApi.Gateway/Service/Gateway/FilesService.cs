@@ -20,7 +20,7 @@ public class FilesService
     /// <param name="request">上游格式请求体</param>
     /// <returns>上游格式响应</returns>
     /// <exception cref="NotSupportedException">尚未实现</exception>
-    public Task<JsonNode> ListAsync(JsonNode request)
+    public Task<JsonNode> ListAsync()
         => throw new NotSupportedException("文件列表尚未实现。");
 
     /// <summary>
@@ -44,7 +44,7 @@ public class FilesService
     /// <param name="request">上游格式请求体</param>
     /// <returns>上游格式响应</returns>
     /// <exception cref="NotSupportedException">尚未实现</exception>
-    public Task<JsonNode> DeleteAsync(JsonNode request)
+    public Task<JsonNode> DeleteAsync(string id)
         => throw new NotSupportedException("删除文件尚未实现。");
 
     /// <summary>
@@ -56,6 +56,6 @@ public class FilesService
     /// <param name="request">上游格式请求体</param>
     /// <returns>上游格式响应</returns>
     /// <exception cref="NotSupportedException">尚未实现</exception>
-    public Task<JsonNode> ContentAsync(JsonNode request)
+    public Task<JsonNode> ContentAsync(string id)
         => throw new NotSupportedException("下载文件内容尚未实现。");
 }

@@ -20,7 +20,7 @@ public class ResponsesService
     /// <param name="request">上游格式请求体</param>
     /// <returns>上游格式响应</returns>
     /// <exception cref="NotSupportedException">尚未实现</exception>
-    public Task<JsonNode> ResponsesAsync(JsonNode request)
+    public Task<JsonNode> ResponsesAsync()
         => throw new NotSupportedException("Responses 协议的 WebSocket 入口尚未实现。");
 
     /// <summary>

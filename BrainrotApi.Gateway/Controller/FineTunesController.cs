@@ -27,8 +27,8 @@ public class FineTunesController(FineTunesService service)
     /// <returns>上游格式响应；当前尚未实现</returns>
     [HttpGet]
     [Route("")]
-    public Task<JsonNode> ListAsync(JsonNode request)
-        => service.ListAsync(request);
+    public Task<JsonNode> ListAsync()
+        => service.ListAsync();
 
     /// <summary>
     ///     创建微调任务
@@ -47,8 +47,8 @@ public class FineTunesController(FineTunesService service)
     /// <returns>上游格式响应；当前尚未实现</returns>
     [HttpGet]
     [Route("{id}")]
-    public Task<JsonNode> InfoAsync(JsonNode request)
-        => service.InfoAsync(request);
+    public Task<JsonNode> InfoAsync(string id)
+        => service.InfoAsync(id);
 
     /// <summary>
     ///     取消微调任务
@@ -67,6 +67,6 @@ public class FineTunesController(FineTunesService service)
     /// <returns>上游格式响应；当前尚未实现</returns>
     [HttpGet]
     [Route("{id}/events")]
-    public Task<JsonNode> EventsAsync(JsonNode request)
-        => service.EventsAsync(request);
+    public Task<JsonNode> EventsAsync(string id)
+        => service.EventsAsync(id);
 }

@@ -4,26 +4,12 @@ using BrainrotApi.Core.Data.Repository.Infra;
 using BrainrotApi.Gateway.Object.DataTransfer.Gateway;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
-using Microsoft.Extensions.Logging;
 
 namespace BrainrotApi.Gateway.Filter;
 
 /// <summary>
 ///     <c>/v1</c> 面的令牌鉴权
 /// </summary>
-/// <remarks>
-///     对应 new-api: middleware/auth.go 的 <c>TokenAuth</c>。
-///     与管理面的 <see cref="AuthenticateFilter" /> 是两套凭据：这里认 <c>sk-</c> 开头的 API 令牌，
-///     按 <c>gateway_tokens.key</c> 查库；管理面认 JWT 加服务端会话。
-///     <para>
-///         整体挂在网关宿主的全部控制器上，与 Go 版把中间件挂在 <c>/v1</c> 路由组是同一个效果。
-///     </para>
-///     <para>
-///         尚未实现的分支：IP 白名单（<c>allow_ips</c> 的 CIDR 匹配）、分组可用性与倍率校验、
-///         令牌模型白名单、WebSocket 子协议取凭据、<c>mj-api-secret</c> 回退。
-///         这些依赖全局设置或额外协议适配，接入时补齐。
-///     </para>
-/// </remarks>
 public class TokenAuthFilter(
     TokenRepository tokenRepository,
     UserRepository userRepository,
@@ -70,7 +56,7 @@ public class TokenAuthFilter(
             return;
         }
 
-        if (!token.UnlimitedQuota && token.RemainQuota <= 0)
+        if (token is { UnlimitedQuota: false, RemainQuota: <= 0 })
         {
             logger.LogInformation("令牌额度已耗尽：令牌 {TokenId}", token.Id);
             Reject(context, StatusCodes.Status401Unauthorized, "令牌无效。");

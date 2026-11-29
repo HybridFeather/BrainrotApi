@@ -1,3 +1,4 @@
+using BrainrotApi.Core.Constant;
 using SqlSugar;
 
 namespace BrainrotApi.Core.Data.Entity.Gateway;
@@ -33,7 +34,7 @@ public record TokenEntity
     ///     令牌状态：启用、已禁用、已过期或额度耗尽
     /// </summary>
     [SugarColumn(ColumnName = "status", IsNullable = true)]
-    public int Status { get; init; }
+    public TokenStatus Status { get; init; }
 
     /// <summary>
     ///     令牌名称，由用户自取，只用于界面识别

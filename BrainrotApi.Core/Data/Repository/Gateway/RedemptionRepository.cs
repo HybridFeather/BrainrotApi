@@ -16,9 +16,9 @@ public class RedemptionRepository(SqlSugarClient db) : RepositoryBase<Redemption
     /// </summary>
     /// <param name="key">兑换码明文</param>
     /// <returns>不存在时返回 null</returns>
-    public Task<RedemptionEntity?> GetByKeyAsync(string key)
+    public async Task<RedemptionEntity?> GetByKeyAsync(string key)
     {
-        return Db.Queryable<RedemptionEntity>()
+        return await Db.Queryable<RedemptionEntity>()
             .Where(redemption => redemption.Key == key && redemption.DeletedAt == null)
             .FirstAsync();
     }

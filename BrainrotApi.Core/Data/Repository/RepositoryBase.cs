@@ -23,7 +23,10 @@ public abstract class RepositoryBase<TEntity>(SqlSugarClient db) where TEntity :
     /// </summary>
     /// <param name="id">主键值</param>
     /// <returns>不存在时返回 null</returns>
-    public Task<TEntity?> GetByIdAsync(object id) => Db.Queryable<TEntity>().InSingleAsync(id);
+    public async Task<TEntity?> GetByIdAsync(object id)
+    {
+        return await Db.Queryable<TEntity>().InSingleAsync(id);
+    }
 
     /// <summary>
     ///     按条件查询列表
@@ -38,8 +41,10 @@ public abstract class RepositoryBase<TEntity>(SqlSugarClient db) where TEntity :
     /// </summary>
     /// <param name="where">条件表达式</param>
     /// <returns>无命中时返回 null</returns>
-    public Task<TEntity?> FirstAsync(Expression<Func<TEntity, bool>> where) =>
-        Db.Queryable<TEntity>().Where(where).FirstAsync();
+    public async Task<TEntity?> FirstAsync(Expression<Func<TEntity, bool>> where)
+    {
+        return await Db.Queryable<TEntity>().Where(where).FirstAsync();
+    }
 
     /// <summary>
     ///     按条件统计

@@ -17,9 +17,9 @@ public class MenuRepository(SqlSugarClient db) : RepositoryBase<MenuEntity>(db)
     /// </summary>
     /// <param name="id">菜单 id，例如 ops.channel.query</param>
     /// <returns>不存在时返回 null</returns>
-    public Task<MenuEntity?> GetByIdAsync(string id)
+    public async Task<MenuEntity?> GetByIdAsync(string id)
     {
-        return Db.Queryable<MenuEntity>()
+        return await Db.Queryable<MenuEntity>()
             .Where(menu => menu.Id == id && menu.DeletedAt == null)
             .FirstAsync();
     }
@@ -28,9 +28,9 @@ public class MenuRepository(SqlSugarClient db) : RepositoryBase<MenuEntity>(db)
     ///     取全部未删除的菜单，按导航树的遍历顺序排列
     /// </summary>
     /// <returns>菜单列表，无数据时为空集合</returns>
-    public Task<List<MenuEntity>> ListOrderedAsync()
+    public async Task<List<MenuEntity>> ListOrderedAsync()
     {
-        return Db.Queryable<MenuEntity>()
+        return await Db.Queryable<MenuEntity>()
             .Where(menu => menu.DeletedAt == null)
             .OrderBy(menu => new { menu.Sort, menu.Id })
             .ToListAsync();
@@ -40,9 +40,9 @@ public class MenuRepository(SqlSugarClient db) : RepositoryBase<MenuEntity>(db)
     ///     取全部已启用且未删除的菜单，即可以授予角色的那一批
     /// </summary>
     /// <returns>菜单列表，无数据时为空集合</returns>
-    public Task<List<MenuEntity>> ListEnabledOrderedAsync()
+    public async Task<List<MenuEntity>> ListEnabledOrderedAsync()
     {
-        return Db.Queryable<MenuEntity>()
+        return await Db.Queryable<MenuEntity>()
             .Where(menu => menu.Enabled && menu.DeletedAt == null)
             .OrderBy(menu => new { menu.Sort, menu.Id })
             .ToListAsync();

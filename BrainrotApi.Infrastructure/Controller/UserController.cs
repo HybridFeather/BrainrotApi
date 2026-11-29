@@ -12,10 +12,10 @@ namespace BrainrotApi.Infrastructure.Controller;
 ///     控制器名与路由前缀保持一致：UserController ↔ <c>api/user</c>。
 ///     这里只做路由与参数传递，不写任何业务逻辑；校验、会话、cookie、响应组装都在 Service 里。
 /// </remarks>
-/// <param name="authSessionService">会话服务</param>
+/// <param name="service">会话服务</param>
 [ApiController]
 [Route("api/infra/user")]
-public class UserController(AuthSessionService authSessionService)
+public class UserController(AuthSessionService service)
 {
     /// <summary>
     ///     密码登录，成功后下发访问令牌与会话 cookie
@@ -25,5 +25,5 @@ public class UserController(AuthSessionService authSessionService)
     [HttpPost]
     [Route("login")]
     public Task<LoginResponse> LoginAsync(LoginRequest request)
-        => authSessionService.LoginAsync(request.Username, request.Password);
+        => service.LoginAsync(request.Username, request.Password);
 }

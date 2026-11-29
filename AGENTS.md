@@ -50,6 +50,7 @@ BrainrotApi.Core/Data/
 ```
 BrainrotApi.Infrastructure/Service/
 ├── Infra/              管理后台的服务：AuthSessionService、JwtService
+│   └── BackgroundService/   管理后台的常驻任务：AuthCleanupBackgroundService
 └── Gateway/            中转服务的服务
 ```
 

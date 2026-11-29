@@ -47,6 +47,6 @@ public class Program
     private static void RegisterServices(IServiceCollection services)
     {
         // 转发服务按请求存活：后续要持有请求级的上下文（渠道、用量、日志标识）
-        services.AddScoped<ChatCompletionService>();
+        services.AddScoped<ChatService>();
     }
 }

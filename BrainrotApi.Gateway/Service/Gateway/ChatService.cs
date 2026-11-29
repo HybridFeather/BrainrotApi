@@ -7,7 +7,7 @@ namespace BrainrotApi.Gateway.Service.Gateway;
 ///     Chat Completions 的转发服务
 /// </summary>
 /// <remarks>
-///     对应 new-api: controller/relay.go 的 <c>ChatCompletion</c> 加 relay/*_handler.go 的主链路。
+///     对应 new-api: controller/relay.go 的 <c>Chat</c> 加 relay/*_handler.go 的主链路。
 ///     <para>
 ///         目前只有骨架：不选渠道、不发上游请求、不算用量，直接返回一个空响应，
 ///         用来把「路由 → 控制器 → 服务 → DTO」的链路先立起来。
@@ -18,14 +18,14 @@ namespace BrainrotApi.Gateway.Service.Gateway;
 ///     </para>
 /// </remarks>
 /// <param name="logger">日志器</param>
-public class ChatCompletionService(ILogger<ChatCompletionService> logger)
+public class ChatService(ILogger<ChatService> logger)
 {
     /// <summary>
     ///     处理一次 Chat Completions 请求
     /// </summary>
     /// <param name="request">客户端请求</param>
     /// <returns>占位响应，尚未包含任何真实生成结果</returns>
-    public Task<ChatCompletionResponse> CreateAsync(ChatCompletionRequest request)
+    public Task<ChatResponse> CreateAsync(ChatRequest request)
     {
         logger.LogDebug("收到 Chat Completions 请求：{Model}，{Count} 条消息", request.Model, request.Messages.Count);
 
@@ -33,7 +33,7 @@ public class ChatCompletionService(ILogger<ChatCompletionService> logger)
         if (request.Stream)
             throw new NotSupportedException("流式响应尚未实现：stream=true 需要 SSE 响应管线。");
 
-        return Task.FromResult(new ChatCompletionResponse
+        return Task.FromResult(new ChatResponse
         {
             Id = string.Empty,
             Object = "chat.completion",

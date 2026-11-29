@@ -17,9 +17,9 @@ namespace BrainrotApi.Gateway.Controller;
 ///         控制只做路由与参数传递，不写业务逻辑。
 ///     </para>
 /// </remarks>
-/// <param name="chatCompletionService">转发服务</param>
+/// <param name="chatService">转发服务</param>
 [ApiController]
-public class ChatCompletionController(ChatCompletionService chatCompletionService)
+public class ChatController(ChatService chatService)
 {
     /// <summary>
     ///     创建一次对话补全
@@ -28,6 +28,6 @@ public class ChatCompletionController(ChatCompletionService chatCompletionServic
     /// <returns>OpenAI 格式响应；流式模式尚未实现</returns>
     [HttpPost]
     [Route("v1/chat/completions")]
-    public Task<ChatCompletionResponse> CreateAsync(ChatCompletionRequest request)
-        => chatCompletionService.CreateAsync(request);
+    public Task<ChatResponse> CreateAsync(ChatRequest request)
+        => chatService.CreateAsync(request);
 }

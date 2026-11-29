@@ -17,7 +17,7 @@ public class UserEntity
     ///     主键
     /// </summary>
     [SugarColumn(ColumnName = "id", IsPrimaryKey = true, IsIdentity = true)]
-    public int Id { get; set; }
+    public int Id { get; init; }
 
     /// <summary>
     ///     用户名

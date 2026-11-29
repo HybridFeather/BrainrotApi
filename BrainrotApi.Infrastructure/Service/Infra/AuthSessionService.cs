@@ -4,7 +4,9 @@ using BrainrotApi.Core.Constant;
 using BrainrotApi.Core.Data.Entity.Infra;
 using BrainrotApi.Core.Data.Repository.Infra;
 using BrainrotApi.Core.Security;
+using BrainrotApi.Infrastructure.Object.DataTransfer.Infra;
 using BrainrotApi.Infrastructure.Util;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -23,31 +25,31 @@ namespace BrainrotApi.Infrastructure.Service.Infra;
 /// <param name="jwtService">访问令牌签发</param>
 /// <param name="authOptions">认证配置</param>
 /// <param name="logger">日志器</param>
+/// <param name="httpContextAccessor">HTTP 上下文，用于取登录来源与写会话 cookie</param>
+/// <param name="sessionCookieService">会话 cookie 读写</param>
 public class AuthSessionService(
     UserRepository userRepository,
     UserSessionRepository userSessionRepository,
     JwtService jwtService,
     IOptions<AuthOptions> authOptions,
-    ILogger<AuthSessionService> logger)
+    ILogger<AuthSessionService> logger,
+    IHttpContextAccessor httpContextAccessor,
+    SessionCookieService sessionCookieService)
 {
     /// <summary>
-    ///     用用户名与密码登录：校验凭据后创建会话
+    ///     用用户名与密码登录：校验凭据、创建会话、下发 cookie，并组装响应
     /// </summary>
     /// <remarks>
-    ///     对应 new-api: controller/user.go 的 <c>Login</c> 加 model/user.go 的 <c>ValidateAndFill</c>。
+    ///     对应 new-api: controller/user.go 的 <c>Login</c> 加 <c>writeLoginResponse</c>。
+    ///     控制器只负责把参数递进来，HTTP 相关的取来源信息、写 cookie、组装响应体都收在这里，
+    ///     这样控制器保持一行调用，和 TrollArchive 的分工一致。
     ///     用户名字段允许填邮箱，命中唯一账号才通过（多个同邮箱账号视为歧义）。
     ///     密码登录加密（password_encrypted）未实现，只接受明文密码。
     /// </remarks>
     /// <param name="username">用户名或邮箱</param>
     /// <param name="password">明文密码</param>
-    /// <param name="ip">登录来源 IP</param>
-    /// <param name="userAgent">登录来源 User-Agent</param>
-    /// <returns>登录凭据与对应的用户</returns>
-    public async Task<(AuthBundle Bundle, UserEntity User)> LoginAsync(
-        string username,
-        string password,
-        string ip,
-        string userAgent)
+    /// <returns>登录响应：访问令牌、会话信息与当前用户</returns>
+    public async Task<LoginResponse> LoginAsync(string username, string password)
     {
         username = username.Trim();
         if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
@@ -64,8 +66,60 @@ public class AuthSessionService(
             || user.Status != UserStatus.Enabled)
             throw new AuthException("用户名或密码不正确，或用户已被禁用。");
 
-        var bundle = await CreateLoginSessionAsync(user.Id, "password", ip, userAgent);
-        return (bundle, user);
+        var http = httpContextAccessor.HttpContext
+                   ?? throw new InvalidOperationException("当前请求没有 HttpContext。");
+
+        var bundle = await CreateLoginSessionAsync(
+            user.Id,
+            "password",
+            http.Connection.RemoteIpAddress?.ToString() ?? string.Empty,
+            http.Request.Headers.UserAgent.ToString());
+
+        // 刷新令牌只进 httpOnly cookie，不出现在响应体里
+        sessionCookieService.WriteRefresh(http.Response, bundle.RefreshToken, bundle.Session.ExpiresAt);
+
+        return ToLoginResponse(bundle, user);
+    }
+
+    /// <summary>
+    ///     把登录凭据与用户实体组装成对外响应
+    /// </summary>
+    /// <param name="bundle">登录凭据</param>
+    /// <param name="user">用户实体</param>
+    /// <returns>登录响应</returns>
+    private static LoginResponse ToLoginResponse(AuthBundle bundle, UserEntity user)
+    {
+        return new LoginResponse
+        {
+            AccessToken = bundle.AccessToken,
+            TokenType = bundle.TokenType,
+            AccessExpiresAt = bundle.AccessExpiresAt,
+            Session = new SessionResponse
+            {
+                Sid = bundle.Session.Sid,
+                Current = true,
+                LoginMethod = bundle.Session.LoginMethod,
+                Ip = bundle.Session.Ip,
+                UserAgent = bundle.Session.UserAgent,
+                CreatedAt = bundle.Session.CreatedAt,
+                LastActiveAt = bundle.Session.LastActiveAt,
+                ExpiresAt = bundle.Session.ExpiresAt
+            },
+            User = new UserResponse
+            {
+                Id = user.Id,
+                Username = user.Username,
+                DisplayName = user.DisplayName,
+                Role = user.Role,
+                RoleId = user.RoleId,
+                Status = (int)user.Status,
+                Email = user.Email,
+                Quota = user.Quota,
+                UsedQuota = user.UsedQuota,
+                RequestCount = user.RequestCount,
+                Setting = user.Setting
+            }
+        };
     }
 
     /// <summary>

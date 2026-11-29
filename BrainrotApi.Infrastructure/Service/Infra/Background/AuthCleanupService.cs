@@ -2,10 +2,11 @@ using BrainrotApi.Core.Constant;
 using BrainrotApi.Core.Data.Repository.Infra;
 using BrainrotApi.Core.Security;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-namespace BrainrotApi.Infrastructure.Service.Infra.BackgroundService;
+namespace BrainrotApi.Infrastructure.Service.Infra.Background;
 
 /// <summary>
 ///     认证产物的定期清理：过期会话、已吊销会话、过期的一次性认证流程与访问令牌
@@ -15,10 +16,10 @@ namespace BrainrotApi.Infrastructure.Service.Infra.BackgroundService;
 ///     以及 model/user_session.go、model/auth_flow.go、model/user_access_token.go 里的删除条件。
 ///     启动时先跑一次再进入等待；只有主节点执行，避免多节点重复清理。
 /// </remarks>
-public class AuthCleanupBackgroundService(
+public class AuthCleanupService(
     IServiceScopeFactory scopeFactory,
     IOptions<AuthOptions> authOptions,
-    ILogger<AuthCleanupBackgroundService> logger) : Microsoft.Extensions.Hosting.BackgroundService
+    ILogger<AuthCleanupService> logger) : BackgroundService
 {
     private const int SessionCleanupScanLimit = 1000;
     private const int SessionCleanupBatchSize = 500;

@@ -4,7 +4,7 @@ using BrainrotApi.Core.Data.Repository.Infra;
 using BrainrotApi.Core.Security;
 using BrainrotApi.Infrastructure.Filter;
 using BrainrotApi.Infrastructure.Service.Infra;
-using BrainrotApi.Infrastructure.Service.Infra.BackgroundService;
+using BrainrotApi.Infrastructure.Service.Infra.Background;
 using Microsoft.Extensions.Options;
 using Serilog;
 using SqlSugar;
@@ -117,7 +117,7 @@ public static class Program
         services.AddScoped<AuthSessionService>();
 
         // 认证产物定期清理，每小时一次，仅主节点执行
-        services.AddHostedService<AuthCleanupBackgroundService>();
+        services.AddHostedService<AuthCleanupService>();
 
         // 会话 cookie 读写，只依赖配置，无状态
         services.AddSingleton<SessionCookieService>();

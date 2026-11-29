@@ -13,8 +13,17 @@ namespace BrainrotApi.Gateway.Filter;
 public class TokenAuthFilter(
     TokenRepository tokenRepository,
     UserRepository userRepository,
-    ILogger<TokenAuthFilter> logger) : IAsyncAuthorizationFilter
+    ILogger<TokenAuthFilter> logger) : IAsyncAuthorizationFilter, IOrderedFilter
 {
+    /// <summary>
+    ///     执行顺序：鉴权必须排在所有授权判定之前
+    /// </summary>
+    /// <remarks>
+    ///     与管理面的 <c>AuthenticateFilter</c> 取同一个值，保持两个宿主的概念对齐。
+    ///     后续新增的授权类过滤器应当取更大的值，排在它后面。
+    /// </remarks>
+    public int Order => -1000;
+
     /// <summary>
     ///     校验请求携带的 API 令牌，通过后把令牌与用户信息写入上下文
     /// </summary>

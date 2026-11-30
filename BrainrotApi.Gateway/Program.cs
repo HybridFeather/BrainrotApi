@@ -1,3 +1,4 @@
+using BrainrotApi.Core.Context;
 using BrainrotApi.Core.Data;
 using BrainrotApi.Core.Data.Repository.Gateway;
 using BrainrotApi.Core.Data.Repository.Infra;
@@ -71,6 +72,10 @@ public class Program
     /// <param name="services">服务容器</param>
     private static void RegisterServices(IServiceCollection services)
     {
+        // 转发面的上下文由令牌鉴权过滤器写入 HttpContext.Items，按请求存活。
+        // 与管理面的 UserContext 是两套：这里认 API 令牌，那边认登录会话。
+        services.AddScoped<GatewayContext>();
+
         // 转发服务按请求存活：后续要持有请求级的上下文（渠道、用量、日志标识）
         services.AddScoped<AlphaService>();
         services.AddScoped<AudioService>();
@@ -117,6 +122,9 @@ public class Program
 
         // 令牌鉴权要读用户状态
         services.AddScoped<UserRepository>();
+
+        // 全站设置从 options 表读：启动时加载一次，运行期由 OptionRefreshService 定时重载
+        services.AddScoped<OptionRepository>();
 
         // 全站设置是进程级快照，注册为单例；重载时自己开作用域取仓储
         services.AddSingleton<OptionService>();

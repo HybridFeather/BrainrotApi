@@ -27,8 +27,8 @@ public class ModelsController(ModelsService service)
     /// <returns>OpenAI 格式的模型列表</returns>
     [HttpGet]
     [Route("")]
-    public Task<OpenAiModelListResponse> ModelsAsync()
-        => service.ModelsAsync();
+    public async Task<OpenAiModelListResponse> ModelsAsync()
+        => await service.ModelsAsync();
 
     /// <summary>
     ///     查询单个模型的信息
@@ -37,8 +37,8 @@ public class ModelsController(ModelsService service)
     /// <returns>模型信息；当前尚未实现</returns>
     [HttpGet]
     [Route("{model}")]
-    public Task<OpenAiModel> ModelAsync(string model)
-        => service.ModelAsync(model);
+    public async Task<OpenAiModel> ModelAsync(string model)
+        => await service.ModelAsync(model);
 
     /// <summary>
     ///     Gemini 风格的模型转发入口
@@ -47,8 +47,8 @@ public class ModelsController(ModelsService service)
     /// <returns>上游格式响应；当前尚未实现</returns>
     [HttpPost]
     [Route("{*path}")]
-    public Task<JsonNode> RelayAsync(JsonNode request)
-        => service.RelayAsync(request);
+    public async Task<JsonNode> RelayAsync(JsonNode request)
+        => await service.RelayAsync(request);
 
     /// <summary>
     ///     删除模型
@@ -57,6 +57,6 @@ public class ModelsController(ModelsService service)
     /// <returns>上游格式响应；上游明确未实现</returns>
     [HttpDelete]
     [Route("{model}")]
-    public Task<JsonNode> DeleteModelAsync(string model)
-        => service.DeleteModelAsync(model);
+    public async Task<JsonNode> DeleteModelAsync(string model)
+        => await service.DeleteModelAsync(model);
 }

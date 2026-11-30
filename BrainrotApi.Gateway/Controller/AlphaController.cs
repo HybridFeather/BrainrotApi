@@ -27,6 +27,6 @@ public class AlphaController(AlphaService service)
     /// <returns>上游格式响应；当前尚未实现</returns>
     [HttpPost]
     [Route("search")]
-    public Task<JsonNode> SearchAsync(JsonNode request)
-        => service.SearchAsync(request);
+    public async Task<JsonNode> SearchAsync(JsonNode request)
+        => await service.SearchAsync(request);
 }

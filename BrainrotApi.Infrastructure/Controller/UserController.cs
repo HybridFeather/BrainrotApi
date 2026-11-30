@@ -23,6 +23,6 @@ public class UserController(AuthSessionService service)
     /// <returns>访问令牌、会话信息与当前用户</returns>
     [HttpPost]
     [Route("login")]
-    public Task<LoginResponse> LoginAsync(LoginRequest request)
-        => service.LoginAsync(request.Username, request.Password);
+    public async Task<LoginResponse> LoginAsync(LoginRequest request)
+        => await service.LoginAsync(request.Username, request.Password);
 }

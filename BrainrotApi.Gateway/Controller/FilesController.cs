@@ -27,8 +27,8 @@ public class FilesController(FilesService service)
     /// <returns>上游格式响应；当前尚未实现</returns>
     [HttpGet]
     [Route("")]
-    public Task<JsonNode> GetAsync()
-        => service.GetAsync();
+    public async Task<JsonNode> GetAsync()
+        => await service.GetAsync();
 
     /// <summary>
     ///     上传文件
@@ -37,8 +37,8 @@ public class FilesController(FilesService service)
     /// <returns>上游格式响应；当前尚未实现</returns>
     [HttpPost]
     [Route("")]
-    public Task<JsonNode> CreateAsync(JsonNode request)
-        => service.CreateAsync(request);
+    public async Task<JsonNode> CreateAsync(JsonNode request)
+        => await service.CreateAsync(request);
 
     /// <summary>
     ///     删除文件
@@ -47,8 +47,8 @@ public class FilesController(FilesService service)
     /// <returns>上游格式响应；当前尚未实现</returns>
     [HttpDelete]
     [Route("{id}")]
-    public Task<JsonNode> DeleteAsync(string id)
-        => service.DeleteAsync(id);
+    public async Task<JsonNode> DeleteAsync(string id)
+        => await service.DeleteAsync(id);
 
     /// <summary>
     ///     下载文件内容
@@ -57,6 +57,6 @@ public class FilesController(FilesService service)
     /// <returns>上游格式响应；当前尚未实现</returns>
     [HttpGet]
     [Route("{id}/content")]
-    public Task<JsonNode> ContentAsync(string id)
-        => service.ContentAsync(id);
+    public async Task<JsonNode> ContentAsync(string id)
+        => await service.ContentAsync(id);
 }

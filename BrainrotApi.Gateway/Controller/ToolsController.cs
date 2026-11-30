@@ -27,8 +27,8 @@ public class ToolsController(ToolsService service)
     /// <returns>上游格式响应；当前尚未实现</returns>
     [HttpPost]
     [Route("search")]
-    public Task<JsonNode> SearchAsync(JsonNode request)
-        => service.SearchAsync(request);
+    public async Task<JsonNode> SearchAsync(JsonNode request)
+        => await service.SearchAsync(request);
 
     /// <summary>
     ///     DeepSeek 风格的抓取工具
@@ -37,6 +37,6 @@ public class ToolsController(ToolsService service)
     /// <returns>上游格式响应；当前尚未实现</returns>
     [HttpPost]
     [Route("fetch")]
-    public Task<JsonNode> FetchAsync(JsonNode request)
-        => service.FetchAsync(request);
+    public async Task<JsonNode> FetchAsync(JsonNode request)
+        => await service.FetchAsync(request);
 }

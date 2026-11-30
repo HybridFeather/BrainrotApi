@@ -27,6 +27,6 @@ public class EditsController(EditsService service)
     /// <returns>上游格式响应；当前尚未实现</returns>
     [HttpPost]
     [Route("")]
-    public Task<JsonNode> EditsAsync(JsonNode request)
-        => service.EditsAsync(request);
+    public async Task<JsonNode> EditsAsync(JsonNode request)
+        => await service.EditsAsync(request);
 }

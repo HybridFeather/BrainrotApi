@@ -27,8 +27,8 @@ public class AudioController(AudioService service)
     /// <returns>上游格式响应；当前尚未实现</returns>
     [HttpPost]
     [Route("transcriptions")]
-    public Task<JsonNode> TranscriptionsAsync(JsonNode request)
-        => service.TranscriptionsAsync(request);
+    public async Task<JsonNode> TranscriptionsAsync(JsonNode request)
+        => await service.TranscriptionsAsync(request);
 
     /// <summary>
     ///     音频翻译
@@ -37,8 +37,8 @@ public class AudioController(AudioService service)
     /// <returns>上游格式响应；当前尚未实现</returns>
     [HttpPost]
     [Route("translations")]
-    public Task<JsonNode> TranslationsAsync(JsonNode request)
-        => service.TranslationsAsync(request);
+    public async Task<JsonNode> TranslationsAsync(JsonNode request)
+        => await service.TranslationsAsync(request);
 
     /// <summary>
     ///     语音合成
@@ -47,6 +47,6 @@ public class AudioController(AudioService service)
     /// <returns>上游格式响应；当前尚未实现</returns>
     [HttpPost]
     [Route("speech")]
-    public Task<JsonNode> SpeechAsync(JsonNode request)
-        => service.SpeechAsync(request);
+    public async Task<JsonNode> SpeechAsync(JsonNode request)
+        => await service.SpeechAsync(request);
 }

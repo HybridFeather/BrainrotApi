@@ -27,6 +27,6 @@ public class CompletionsController(CompletionsService service)
     /// <returns>上游格式响应；当前尚未实现</returns>
     [HttpPost]
     [Route("")]
-    public Task<JsonNode> CompletionsAsync(JsonNode request)
-        => service.CompletionsAsync(request);
+    public async Task<JsonNode> CompletionsAsync(JsonNode request)
+        => await service.CompletionsAsync(request);
 }

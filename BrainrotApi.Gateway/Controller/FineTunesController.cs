@@ -27,8 +27,8 @@ public class FineTunesController(FineTunesService service)
     /// <returns>上游格式响应；当前尚未实现</returns>
     [HttpGet]
     [Route("")]
-    public Task<JsonNode> GetAsync()
-        => service.GetAsync();
+    public async Task<JsonNode> GetAsync()
+        => await service.GetAsync();
 
     /// <summary>
     ///     创建微调任务
@@ -37,8 +37,8 @@ public class FineTunesController(FineTunesService service)
     /// <returns>上游格式响应；当前尚未实现</returns>
     [HttpPost]
     [Route("")]
-    public Task<JsonNode> CreateAsync(JsonNode request)
-        => service.CreateAsync(request);
+    public async Task<JsonNode> CreateAsync(JsonNode request)
+        => await service.CreateAsync(request);
 
     /// <summary>
     ///     查询微调任务
@@ -47,8 +47,8 @@ public class FineTunesController(FineTunesService service)
     /// <returns>上游格式响应；当前尚未实现</returns>
     [HttpGet]
     [Route("{id}")]
-    public Task<JsonNode> InfoAsync(string id)
-        => service.InfoAsync(id);
+    public async Task<JsonNode> InfoAsync(string id)
+        => await service.InfoAsync(id);
 
     /// <summary>
     ///     取消微调任务
@@ -57,8 +57,8 @@ public class FineTunesController(FineTunesService service)
     /// <returns>上游格式响应；当前尚未实现</returns>
     [HttpPost]
     [Route("{id}/cancel")]
-    public Task<JsonNode> CancelAsync(JsonNode request)
-        => service.CancelAsync(request);
+    public async Task<JsonNode> CancelAsync(JsonNode request)
+        => await service.CancelAsync(request);
 
     /// <summary>
     ///     微调任务事件
@@ -67,6 +67,6 @@ public class FineTunesController(FineTunesService service)
     /// <returns>上游格式响应；当前尚未实现</returns>
     [HttpGet]
     [Route("{id}/events")]
-    public Task<JsonNode> EventsAsync(string id)
-        => service.EventsAsync(id);
+    public async Task<JsonNode> EventsAsync(string id)
+        => await service.EventsAsync(id);
 }

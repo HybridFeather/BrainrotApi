@@ -27,8 +27,8 @@ public class ResponsesController(ResponsesService service)
     /// <returns>上游格式响应；当前尚未实现</returns>
     [HttpGet]
     [Route("")]
-    public Task<JsonNode> ResponsesAsync()
-        => service.ResponsesAsync();
+    public async Task<JsonNode> ResponsesAsync()
+        => await service.ResponsesAsync();
 
     /// <summary>
     ///     Responses 压缩
@@ -37,6 +37,6 @@ public class ResponsesController(ResponsesService service)
     /// <returns>上游格式响应；当前尚未实现</returns>
     [HttpPost]
     [Route("compact")]
-    public Task<JsonNode> CompactAsync(JsonNode request)
-        => service.CompactAsync(request);
+    public async Task<JsonNode> CompactAsync(JsonNode request)
+        => await service.CompactAsync(request);
 }

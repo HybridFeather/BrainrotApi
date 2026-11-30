@@ -27,6 +27,6 @@ public class ModerationsController(ModerationsService service)
     /// <returns>上游格式响应；当前尚未实现</returns>
     [HttpPost]
     [Route("")]
-    public Task<JsonNode> ModerationsAsync(JsonNode request)
-        => service.ModerationsAsync(request);
+    public async Task<JsonNode> ModerationsAsync(JsonNode request)
+        => await service.ModerationsAsync(request);
 }

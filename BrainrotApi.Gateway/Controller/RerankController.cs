@@ -27,6 +27,6 @@ public class RerankController(RerankService service)
     /// <returns>上游格式响应；当前尚未实现</returns>
     [HttpPost]
     [Route("")]
-    public Task<JsonNode> RerankAsync(JsonNode request)
-        => service.RerankAsync(request);
+    public async Task<JsonNode> RerankAsync(JsonNode request)
+        => await service.RerankAsync(request);
 }

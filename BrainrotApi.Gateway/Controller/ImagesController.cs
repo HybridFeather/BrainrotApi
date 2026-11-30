@@ -27,6 +27,6 @@ public class ImagesController(ImagesService service)
     /// <returns>上游格式响应；当前尚未实现</returns>
     [HttpPost]
     [Route("variations")]
-    public Task<JsonNode> VariationsAsync(JsonNode request)
-        => service.VariationsAsync(request);
+    public async Task<JsonNode> VariationsAsync(JsonNode request)
+        => await service.VariationsAsync(request);
 }

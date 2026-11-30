@@ -27,6 +27,6 @@ public class MessagesController(MessagesService service)
     /// <returns>上游格式响应；当前尚未实现</returns>
     [HttpPost]
     [Route("")]
-    public Task<JsonNode> MessagesAsync(JsonNode request)
-        => service.MessagesAsync(request);
+    public async Task<JsonNode> MessagesAsync(JsonNode request)
+        => await service.MessagesAsync(request);
 }

@@ -27,6 +27,6 @@ public class RealtimeController(RealtimeService service)
     /// <returns>上游格式响应；当前尚未实现</returns>
     [HttpGet]
     [Route("")]
-    public Task<JsonNode> RealtimeAsync()
-        => service.RealtimeAsync();
+    public async Task<JsonNode> RealtimeAsync()
+        => await service.RealtimeAsync();
 }

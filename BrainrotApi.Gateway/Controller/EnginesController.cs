@@ -27,6 +27,6 @@ public class EnginesController(EnginesService service)
     /// <returns>上游格式响应；当前尚未实现</returns>
     [HttpPost]
     [Route("{model}/embeddings")]
-    public Task<JsonNode> EmbeddingsAsync(JsonNode request)
-        => service.EmbeddingsAsync(request);
+    public async Task<JsonNode> EmbeddingsAsync(JsonNode request)
+        => await service.EmbeddingsAsync(request);
 }

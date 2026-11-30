@@ -127,11 +127,12 @@ public class Program
             Timeout = Timeout.InfiniteTimeSpan
         });
 
-        // 四条协议各一个适配器，无状态，用完即弃
-        services.AddTransient<IUpstream, OpenAiOldUpstream>();
-        services.AddTransient<IUpstream, OpenAiNewUpstream>();
-        services.AddTransient<IUpstream, ClaudeUpstream>();
-        services.AddTransient<IUpstream, GeminiUpstream>();
+        // 四条协议各一个实现，无状态，用完即弃。
+        // 注册具体类型而不是 IUpstream：由 ChatService 里的 switch 决定用哪个。
+        services.AddTransient<OpenAiOldUpstream>();
+        services.AddTransient<OpenAiNewUpstream>();
+        services.AddTransient<ClaudeUpstream>();
+        services.AddTransient<GeminiUpstream>();
     }
 
     /// <summary>

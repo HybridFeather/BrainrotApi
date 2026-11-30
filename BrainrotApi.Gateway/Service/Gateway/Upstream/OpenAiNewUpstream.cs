@@ -24,11 +24,6 @@ public class OpenAiNewUpstream(HttpClient httpClient) : MockUpstreamBase(httpCli
     public string Name => "openai-new";
 
     /// <summary>
-    ///     走这条上游的模型名
-    /// </summary>
-    public string[] Models => ["openai-new"];
-
-    /// <summary>
     ///     转发到新接口，并把事件流翻译成 OpenAI chat 格式
     /// </summary>
     /// <param name="request">客户端请求</param>

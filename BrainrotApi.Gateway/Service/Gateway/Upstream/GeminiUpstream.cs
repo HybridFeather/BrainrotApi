@@ -25,11 +25,6 @@ public class GeminiUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient
     public string Name => "gemini";
 
     /// <summary>
-    ///     走这条上游的模型名
-    /// </summary>
-    public string[] Models => ["gemini"];
-
-    /// <summary>
     ///     转发到 Gemini 接口，并把无名字的 data 帧翻译成 OpenAI chat 格式
     /// </summary>
     /// <param name="request">客户端请求</param>

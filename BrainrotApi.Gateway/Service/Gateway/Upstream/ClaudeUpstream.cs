@@ -27,11 +27,6 @@ public class ClaudeUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient
     public string Name => "claude";
 
     /// <summary>
-    ///     走这条上游的模型名
-    /// </summary>
-    public string[] Models => ["claude"];
-
-    /// <summary>
     ///     转发到 Messages 接口，并把具名事件翻译成 OpenAI chat 格式
     /// </summary>
     /// <param name="request">客户端请求</param>

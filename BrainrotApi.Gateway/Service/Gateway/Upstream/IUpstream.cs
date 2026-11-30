@@ -22,11 +22,6 @@ public interface IUpstream
     string Name { get; }
 
     /// <summary>
-    ///     匹配的模型名；客户端用模型名选择走哪条上游
-    /// </summary>
-    string[] Models { get; }
-
-    /// <summary>
     ///     把客户端请求转发到上游，并按 OpenAI 格式写出响应
     /// </summary>
     /// <param name="request">客户端请求，OpenAI 形状</param>

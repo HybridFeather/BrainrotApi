@@ -19,7 +19,7 @@ namespace BrainrotApi.Gateway.Controller;
 /// </remarks>
 [ApiController]
 [Route("v1/chat")]
-public class ChatController(ChatService service, IHttpContextAccessor httpContextAccessor)
+public class ChatController(ChatService service)
 {
     /// <summary>
     ///     创建一次对话补全
@@ -33,11 +33,8 @@ public class ChatController(ChatService service, IHttpContextAccessor httpContex
     /// </remarks>
     [HttpPost]
     [Route("completions")]
-    public Task CompletionsAsync(ChatRequest request)
+    public async Task CompletionsAsync(ChatRequest request)
     {
-        var http = httpContextAccessor.HttpContext
-                   ?? throw new InvalidOperationException("当前请求没有 HttpContext，无法写出响应。");
-
-        return service.CompletionsAsync(request, http);
+        await service.CompletionsAsync(request);
     }
 }

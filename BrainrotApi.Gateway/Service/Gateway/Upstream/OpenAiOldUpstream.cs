@@ -24,11 +24,6 @@ public class OpenAiOldUpstream(HttpClient httpClient) : MockUpstreamBase(httpCli
     public string Name => "openai-old";
 
     /// <summary>
-    ///     走这条上游的模型名
-    /// </summary>
-    public string[] Models => ["openai-old"];
-
-    /// <summary>
     ///     转发到老接口并原样透传响应
     /// </summary>
     /// <param name="request">客户端请求</param>

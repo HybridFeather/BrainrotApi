@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
-using BrainrotApi.Gateway.Object.DataTransfer.Gateway;
+using BrainrotApi.Core.Object.DataTransfer.Chat;
+using BrainrotApi.Core.Object.DataTransfer.Model;
 using Microsoft.AspNetCore.Http;
 
 namespace BrainrotApi.Gateway.Service.Gateway.Upstream;
@@ -29,20 +30,19 @@ public class OpenAiNewUpstream(HttpClient httpClient) : MockUpstreamBase(httpCli
     /// <param name="request">客户端请求</param>
     /// <param name="response">客户端响应</param>
     /// <param name="cancellationToken">取消令牌</param>
-    public async Task RelayAsync(ChatRequest request, HttpResponse response, CancellationToken cancellationToken)
+    public async Task RelayAsync(ChatGptRequest request, HttpResponse response, CancellationToken cancellationToken)
     {
-        var payload = new JsonObject
+        var payload = new ChatGptNewRequest
         {
-            ["model"] = request.Model,
+            Model = request.Model,
             // 新接口的输入叫 input，可以是字符串，也可以是消息数组
-            ["input"] = ChatOut.PromptText(request),
-            ["stream"] = request.Stream
+            Input = JsonValue.Create(ChatOut.PromptText(request)),
+            Stream = request.Stream,
+            Fail = request.Fail
         };
 
-        using var message = new HttpRequestMessage(HttpMethod.Post, $"{BaseUrl}/v1/responses")
-        {
-            Content = Json(payload)
-        };
+        using var message = new HttpRequestMessage(HttpMethod.Post, $"{BaseUrl}/v1/responses");
+        message.Content = Json(payload);
 
         using var upstream = await SendAsync(message, cancellationToken);
 
@@ -64,8 +64,9 @@ public class OpenAiNewUpstream(HttpClient httpClient) : MockUpstreamBase(httpCli
         var writer = new OpenAiStreamWriter(response, request.Model);
         await writer.StartAsync(cancellationToken);
 
-        ChatUsage? usage = null;
+        ChatGptUsage? usage = null;
         string? finishReason = null;
+        string? error = null;
 
         await foreach (var frame in SseReader.ReadAsync(stream, cancellationToken))
         {
@@ -84,10 +85,19 @@ public class OpenAiNewUpstream(HttpClient httpClient) : MockUpstreamBase(httpCli
                     break;
 
                 case "response.failed":
-                    // 已经写了头，改不了状态码，只能按失败收尾
-                    finishReason = "error";
+                case "error":
+                    // 已经写了头，改不了状态码，只能记下原因，收尾时补一帧错误
+                    error = node["message"]?.GetValue<string>() ?? "上游在流中途报错";
                     break;
             }
+
+            if (error is not null) break;
+        }
+
+        if (error is not null)
+        {
+            await OpenAiStreamWriter.WriteStreamErrorAsync(response, error, cancellationToken);
+            return;
         }
 
         await writer.FinishAsync(finishReason, usage, cancellationToken);
@@ -99,21 +109,21 @@ public class OpenAiNewUpstream(HttpClient httpClient) : MockUpstreamBase(httpCli
     /// <param name="node">上游响应</param>
     /// <param name="model">对外声称的模型名</param>
     /// <returns>OpenAI chat 形状的响应</returns>
-    private static ChatResponse Whole(JsonNode? node, string model)
+    private static ChatGptResponse Whole(JsonNode? node, string model)
     {
         var text = node?["output"]?[0]?["content"]?[0]?["text"]?.GetValue<string>() ?? string.Empty;
 
-        return new ChatResponse
+        return new ChatGptResponse
         {
             Id = node?["id"]?.GetValue<string>() ?? string.Empty,
             Created = node?["created_at"]?.GetValue<long>() ?? 0,
             Model = model,
             Choices =
             [
-                new ChatChoice
+                new ChatGptChoice
                 {
                     Index = 0,
-                    Message = new ChatMessage { Role = "assistant", Content = JsonValue.Create(text) },
+                    Message = new ChatGptMessage { Role = "assistant", Content = JsonValue.Create(text) },
                     FinishReason = "stop"
                 }
             ],
@@ -126,12 +136,12 @@ public class OpenAiNewUpstream(HttpClient httpClient) : MockUpstreamBase(httpCli
     /// </summary>
     /// <param name="node">响应节点，非流式时是顶层，流式时是 <c>response.completed.response</c></param>
     /// <returns>用量；缺失时返回 null</returns>
-    private static ChatUsage? UsageOf(JsonNode? node)
+    private static ChatGptUsage? UsageOf(JsonNode? node)
     {
         var usage = node?["usage"];
         if (usage is null) return null;
 
-        return new ChatUsage
+        return new ChatGptUsage
         {
             PromptTokens = usage["input_tokens"]?.GetValue<int>() ?? 0,
             CompletionTokens = usage["output_tokens"]?.GetValue<int>() ?? 0,

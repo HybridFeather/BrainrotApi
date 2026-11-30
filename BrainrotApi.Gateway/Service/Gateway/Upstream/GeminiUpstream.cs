@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json.Nodes;
-using BrainrotApi.Gateway.Object.DataTransfer.Gateway;
+using BrainrotApi.Core.Object.DataTransfer.Chat;
+using BrainrotApi.Core.Object.DataTransfer.Model;
 using Microsoft.AspNetCore.Http;
 
 namespace BrainrotApi.Gateway.Service.Gateway.Upstream;
@@ -30,16 +31,20 @@ public class GeminiUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient
     /// <param name="request">客户端请求</param>
     /// <param name="response">客户端响应</param>
     /// <param name="cancellationToken">取消令牌</param>
-    public async Task RelayAsync(ChatRequest request, HttpResponse response, CancellationToken cancellationToken)
+    public async Task RelayAsync(ChatGptRequest request, HttpResponse response, CancellationToken cancellationToken)
     {
-        var payload = new JsonObject
+        var payload = new GeminiChatRequest
         {
             // Gemini 的输入是 contents.parts，角色也不叫 assistant 而叫 model
-            ["contents"] = new JsonArray(new JsonObject
-            {
-                ["role"] = "user",
-                ["parts"] = new JsonArray(new JsonObject { ["text"] = ChatOut.PromptText(request) })
-            })
+            Contents =
+            [
+                new GeminiChatContent
+                {
+                    Role = "user",
+                    Parts = [new GeminiChatPart { Text = ChatOut.PromptText(request) }]
+                }
+            ],
+            Fail = request.Fail
         };
 
         var method = request.Stream ? "streamGenerateContent?alt=sse" : "generateContent";
@@ -66,12 +71,20 @@ public class GeminiUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient
         var writer = new OpenAiStreamWriter(response, request.Model);
         await writer.StartAsync(cancellationToken);
 
-        ChatUsage? usage = null;
+        ChatGptUsage? usage = null;
         string? finishReason = null;
+        string? error = null;
 
         await foreach (var frame in SseReader.ReadAsync(stream, cancellationToken))
         {
             if (!TryParse(frame.Data, out var node) || node is null) continue;
+
+            // Gemini 没有事件名，出错时帧里直接是一个 error 对象
+            if (node["error"] is { } failure)
+            {
+                error = failure["message"]?.GetValue<string>() ?? "上游在流中途报错";
+                break;
+            }
 
             // 没有事件名，只能看 candidates[0] 里的内容
             var candidate = node["candidates"]?[0];
@@ -83,7 +96,7 @@ public class GeminiUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient
 
             // 累计值，直接覆盖而不是累加
             if (node["usageMetadata"] is { } metadata)
-                usage = new ChatUsage
+                usage = new ChatGptUsage
                 {
                     PromptTokens = metadata["promptTokenCount"]?.GetValue<int>() ?? 0,
                     CompletionTokens = metadata["candidatesTokenCount"]?.GetValue<int>() ?? 0,
@@ -91,13 +104,18 @@ public class GeminiUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient
                 };
         }
 
+        if (error is not null)
+        {
+            await OpenAiStreamWriter.WriteStreamErrorAsync(response, error, cancellationToken);
+            return;
+        }
+
         await writer.FinishAsync(finishReason, usage, cancellationToken);
     }
 
     /// <summary>
     ///     取一个候选里的全部文本片段
-    /// </summary>
-    /// <param name="candidate">候选节点</param>
+    /// </summary>    /// <param name="candidate">候选节点</param>
     /// <returns>拼接后的文本</returns>
     private static string TextOf(JsonNode candidate)
     {
@@ -131,22 +149,22 @@ public class GeminiUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient
     /// <param name="node">上游响应</param>
     /// <param name="model">对外声称的模型名</param>
     /// <returns>OpenAI chat 形状的响应</returns>
-    private static ChatResponse Whole(JsonNode? node, string model)
+    private static ChatGptResponse Whole(JsonNode? node, string model)
     {
         var candidate = node?["candidates"]?[0];
         var metadata = node?["usageMetadata"];
 
-        return new ChatResponse
+        return new ChatGptResponse
         {
             Id = $"chatcmpl-{Guid.NewGuid():N}",
             Created = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
             Model = model,
             Choices =
             [
-                new ChatChoice
+                new ChatGptChoice
                 {
                     Index = 0,
-                    Message = new ChatMessage
+                    Message = new ChatGptMessage
                     {
                         Role = "assistant",
                         Content = JsonValue.Create(candidate is null ? string.Empty : TextOf(candidate))
@@ -156,7 +174,7 @@ public class GeminiUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient
             ],
             Usage = metadata is null
                 ? null
-                : new ChatUsage
+                : new ChatGptUsage
                 {
                     PromptTokens = metadata["promptTokenCount"]?.GetValue<int>() ?? 0,
                     CompletionTokens = metadata["candidatesTokenCount"]?.GetValue<int>() ?? 0,

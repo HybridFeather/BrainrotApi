@@ -1,7 +1,8 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using BrainrotApi.Core.Serialization;
-using BrainrotApi.Gateway.Object.DataTransfer.Gateway;
+using BrainrotApi.Core.Object.DataTransfer.Chat;
+using BrainrotApi.Core.Object.DataTransfer.Model;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
 
@@ -77,7 +78,7 @@ public sealed class OpenAiStreamWriter
     /// <param name="finishReason">映射后的结束原因，null 时按 <c>stop</c> 处理</param>
     /// <param name="usage">用量，可能为 null（上游没给）</param>
     /// <param name="cancellationToken">取消令牌</param>
-    public async Task FinishAsync(string? finishReason, ChatUsage? usage, CancellationToken cancellationToken)
+    public async Task FinishAsync(string? finishReason, ChatGptUsage? usage, CancellationToken cancellationToken)
     {
         await FrameAsync(new JsonObject(), finishReason ?? "stop", null, cancellationToken);
 
@@ -94,7 +95,7 @@ public sealed class OpenAiStreamWriter
     /// <param name="finishReason">结束原因</param>
     /// <param name="usage">用量，非 null 时 choices 为空数组</param>
     /// <param name="cancellationToken">取消令牌</param>
-    private async Task FrameAsync(JsonObject? delta, string? finishReason, ChatUsage? usage,
+    private async Task FrameAsync(JsonObject? delta, string? finishReason, ChatGptUsage? usage,
         CancellationToken cancellationToken)
     {
         var chunk = new JsonObject
@@ -126,12 +127,34 @@ public sealed class OpenAiStreamWriter
     }
 
     /// <summary>
+    ///     写一个流内错误帧
+    /// </summary>
+    /// <param name="response">客户端响应</param>
+    /// <param name="message">错误说明</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <remarks>
+    ///     流已经开始，状态码早发出去了，只能按 OpenAI 的约定往流里补一帧错误再结束，
+    ///     并且**不能**再发 <c>[DONE]</c>——那会让客户端以为正常收尾。
+    /// </remarks>
+    public static async Task WriteStreamErrorAsync(HttpResponse response, string message,
+        CancellationToken cancellationToken)
+    {
+        var body = new OpenAiErrorResponse
+        {
+            Error = new OpenAiError { Message = message, Type = "server_error", Code = "upstream_error" }
+        };
+
+        await response.WriteAsync($"data: {JsonSerializer.Serialize(body, JsonOptions)}\n\n", cancellationToken);
+        await response.Body.FlushAsync(cancellationToken);
+    }
+
+    /// <summary>
     ///     写非流式的完整响应
     /// </summary>
     /// <param name="response">客户端响应</param>
     /// <param name="body">已经被转换成 OpenAI 形状的响应</param>
     /// <param name="cancellationToken">取消令牌</param>
-    public static async Task WriteWholeAsync(HttpResponse response, ChatResponse body,
+    public static async Task WriteWholeAsync(HttpResponse response, ChatGptResponse body,
         CancellationToken cancellationToken)
     {
         response.StatusCode = StatusCodes.Status200OK;

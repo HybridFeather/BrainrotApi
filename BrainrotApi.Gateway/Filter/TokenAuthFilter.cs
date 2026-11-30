@@ -1,7 +1,8 @@
 using BrainrotApi.Core.Constant;
 using BrainrotApi.Core.Data.Repository.Gateway;
 using BrainrotApi.Core.Data.Repository.Infra;
-using BrainrotApi.Gateway.Object.DataTransfer.Gateway;
+using BrainrotApi.Core.Object.DataTransfer.Chat;
+using BrainrotApi.Core.Object.DataTransfer.Model;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 

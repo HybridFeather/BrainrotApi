@@ -1,4 +1,5 @@
-using BrainrotApi.Gateway.Object.DataTransfer.Gateway;
+using BrainrotApi.Core.Object.DataTransfer.Chat;
+using BrainrotApi.Core.Object.DataTransfer.Model;
 using BrainrotApi.Gateway.Service.Gateway;
 using Microsoft.AspNetCore.Mvc;
 
@@ -33,7 +34,7 @@ public class ChatController(ChatService service)
     /// </remarks>
     [HttpPost]
     [Route("completions")]
-    public async Task CompletionsAsync(ChatRequest request)
+    public async Task CompletionsAsync(ChatGptRequest request)
     {
         await service.CompletionsAsync(request);
     }

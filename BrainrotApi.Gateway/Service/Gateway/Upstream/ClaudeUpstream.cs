@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
-using BrainrotApi.Gateway.Object.DataTransfer.Gateway;
+using BrainrotApi.Core.Object.DataTransfer.Chat;
+using BrainrotApi.Core.Object.DataTransfer.Model;
 using Microsoft.AspNetCore.Http;
 
 namespace BrainrotApi.Gateway.Service.Gateway.Upstream;
@@ -32,15 +33,20 @@ public class ClaudeUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient
     /// <param name="request">客户端请求</param>
     /// <param name="response">客户端响应</param>
     /// <param name="cancellationToken">取消令牌</param>
-    public async Task RelayAsync(ChatRequest request, HttpResponse response, CancellationToken cancellationToken)
+    public async Task RelayAsync(ChatGptRequest request, HttpResponse response, CancellationToken cancellationToken)
     {
-        var payload = new JsonObject
+        var payload = new ClaudeChatRequest
         {
-            ["model"] = request.Model,
+            Model = request.Model,
             // Messages 接口要求必填，客户端没给就给个兜底值
-            ["max_tokens"] = request.MaxTokens ?? 1024,
-            ["messages"] = ChatOut.Messages(request),
-            ["stream"] = request.Stream
+            MaxTokens = request.MaxTokens ?? 1024,
+            Messages = [.. request.Messages.Select(message => new ClaudeChatMessage
+            {
+                Role = message.Role,
+                Content = message.Content?.DeepClone()
+            })],
+            Stream = request.Stream,
+            Fail = request.Fail
         };
 
         using var message = new HttpRequestMessage(HttpMethod.Post, $"{BaseUrl}/v1/messages")
@@ -74,6 +80,7 @@ public class ClaudeUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient
         var promptTokens = 0;
         var completionTokens = 0;
         string? finishReason = null;
+        string? error = null;
 
         await foreach (var frame in SseReader.ReadAsync(stream, cancellationToken))
         {
@@ -98,10 +105,23 @@ public class ClaudeUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient
                 case "message_stop":
                     // 具名收尾事件，没有 [DONE] 这种哨兵
                     break;
+
+                case "error":
+                    // Claude 的流内错误是独立事件，嵌在 error.message 里
+                    error = node["error"]?["message"]?.GetValue<string>() ?? "上游在流中途报错";
+                    break;
             }
+
+            if (error is not null) break;
         }
 
-        await writer.FinishAsync(finishReason, new ChatUsage
+        if (error is not null)
+        {
+            await OpenAiStreamWriter.WriteStreamErrorAsync(response, error, cancellationToken);
+            return;
+        }
+
+        await writer.FinishAsync(finishReason, new ChatGptUsage
         {
             PromptTokens = promptTokens,
             CompletionTokens = completionTokens,
@@ -131,7 +151,7 @@ public class ClaudeUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient
     /// <param name="node">上游响应</param>
     /// <param name="model">对外声称的模型名</param>
     /// <returns>OpenAI chat 形状的响应</returns>
-    private static ChatResponse Whole(JsonNode? node, string model)
+    private static ChatGptResponse Whole(JsonNode? node, string model)
     {
         // 正文是 content 数组里的 text 块，不是单个字符串字段
         var text = node?["content"]?[0]?["text"]?.GetValue<string>() ?? string.Empty;
@@ -139,21 +159,21 @@ public class ClaudeUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient
         var promptTokens = node?["usage"]?["input_tokens"]?.GetValue<int>() ?? 0;
         var completionTokens = node?["usage"]?["output_tokens"]?.GetValue<int>() ?? 0;
 
-        return new ChatResponse
+        return new ChatGptResponse
         {
             Id = node?["id"]?.GetValue<string>() ?? string.Empty,
             Created = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
             Model = model,
             Choices =
             [
-                new ChatChoice
+                new ChatGptChoice
                 {
                     Index = 0,
-                    Message = new ChatMessage { Role = "assistant", Content = JsonValue.Create(text) },
+                    Message = new ChatGptMessage { Role = "assistant", Content = JsonValue.Create(text) },
                     FinishReason = MapStopReason(node?["stop_reason"]?.GetValue<string>()) ?? "stop"
                 }
             ],
-            Usage = new ChatUsage
+            Usage = new ChatGptUsage
             {
                 PromptTokens = promptTokens,
                 CompletionTokens = completionTokens,

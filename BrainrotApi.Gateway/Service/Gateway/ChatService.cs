@@ -1,4 +1,5 @@
-using BrainrotApi.Gateway.Object.DataTransfer.Gateway;
+using BrainrotApi.Core.Object.DataTransfer.Chat;
+using BrainrotApi.Core.Object.DataTransfer.Model;
 using BrainrotApi.Gateway.Service.Gateway.Upstream;
 using Microsoft.Extensions.Logging;
 
@@ -37,7 +38,7 @@ public class ChatService(
     /// </summary>
     /// <param name="request">客户端请求</param>
     /// <returns>响应写完即完成</returns>
-    public async Task CompletionsAsync(ChatRequest request)
+    public async Task CompletionsAsync(ChatGptRequest request)
     {
         var http = httpContextAccessor.HttpContext
             ?? throw new InvalidOperationException("当前请求没有 HttpContext，无法写出响应。");

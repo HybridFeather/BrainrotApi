@@ -2,7 +2,8 @@ using System.Text.Json.Nodes;
 using BrainrotApi.Core.Context;
 using BrainrotApi.Core.Data.Repository.Gateway;
 using BrainrotApi.Core.Setting;
-using BrainrotApi.Gateway.Object.DataTransfer.Gateway;
+using BrainrotApi.Core.Object.DataTransfer.Chat;
+using BrainrotApi.Core.Object.DataTransfer.Model;
 using Microsoft.Extensions.Logging;
 
 namespace BrainrotApi.Gateway.Service.Gateway;

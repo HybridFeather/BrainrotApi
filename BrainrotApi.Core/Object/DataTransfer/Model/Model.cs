@@ -1,14 +1,13 @@
 using System.Text.Json.Serialization;
 
-namespace BrainrotApi.Gateway.Object.DataTransfer.Gateway;
+namespace BrainrotApi.Core.Object.DataTransfer.Model;
 
 /// <summary>
 ///     模型列表响应，遵循 OpenAI 原始格式
 /// </summary>
 /// <remarks>
 ///     对应 new-api: controller/model.go 的 <c>ListModels</c> 在 OpenAI 协议分支下的输出。
-///     注意多了一个 <c>success</c> 字段——上游在标准 OpenAI 格式之外附加了这个标记，
-///     客户端一般会忽略，但保持一致避免前端判断逻辑打架。
+///     多了一个 <c>success</c> 字段——上游在标准格式之外附加的标记，客户端一般会忽略。
 /// </remarks>
 public record OpenAiModelListResponse
 {
@@ -37,7 +36,7 @@ public record OpenAiModelListResponse
 public record OpenAiModel
 {
     /// <summary>
-    ///     模型名，客户端发请求时原样回传
+    ///     模型名
     /// </summary>
     [JsonPropertyName("id")]
     public string Id { get; init; } = string.Empty;
@@ -52,7 +51,7 @@ public record OpenAiModel
     ///     创建时间，Unix 秒
     /// </summary>
     /// <remarks>
-    ///     上游对无法识别创建时间的模型统一用 <c>1626777600</c>（2021-07-21），这里沿用同一个值。
+    ///     上游对无法识别创建时间的模型统一用 <c>1626777600</c>（2021-07-21）。
     /// </remarks>
     [JsonPropertyName("created")]
     public long Created { get; init; } = 1626777600;
@@ -61,8 +60,7 @@ public record OpenAiModel
     ///     归属方
     /// </summary>
     /// <remarks>
-    ///     上游会按渠道类型推导成 <c>openai</c>、<c>anthropic</c> 之类的名字，查不到时用 <c>custom</c>。
-    ///     这里还没接渠道类型推导，统一返回 <c>custom</c>。
+    ///     上游按渠道类型推导，查不到时用 <c>custom</c>。这里还没接渠道类型推导，统一返回 <c>custom</c>。
     /// </remarks>
     [JsonPropertyName("owned_by")]
     public string OwnedBy { get; init; } = "custom";

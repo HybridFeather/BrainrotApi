@@ -153,6 +153,10 @@
             <input type="checkbox" id="stream" checked> 流式（stream = true）
         </label>
 
+        <label>
+            <input type="checkbox" id="fail"> 测试概率失败（fail = true）
+        </label>
+
         <div class="row">
             <button id="send">发送</button>
             <button id="clear" class="ghost">清空</button>
@@ -239,6 +243,7 @@
                 body: JSON.stringify({
                     model,
                     stream,
+                    fail: el('fail').checked,
                     messages: [{ role: 'user', content: el('prompt').value }]
                 })
             });

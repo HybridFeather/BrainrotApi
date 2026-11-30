@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
-using BrainrotApi.Gateway.Object.DataTransfer.Gateway;
+using BrainrotApi.Core.Object.DataTransfer.Chat;
+using BrainrotApi.Core.Object.DataTransfer.Model;
 using BrainrotApi.Gateway.Service.Gateway;
 using Microsoft.AspNetCore.Mvc;
 

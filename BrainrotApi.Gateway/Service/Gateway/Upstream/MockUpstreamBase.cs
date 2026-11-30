@@ -2,7 +2,8 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using BrainrotApi.Core.Serialization;
-using BrainrotApi.Gateway.Object.DataTransfer.Gateway;
+using BrainrotApi.Core.Object.DataTransfer.Chat;
+using BrainrotApi.Core.Object.DataTransfer.Model;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
 
@@ -27,12 +28,12 @@ public abstract class MockUpstreamBase(HttpClient httpClient)
     protected static readonly JsonSerializerOptions JsonOptions = JsonSetup.CreateDefault();
 
     /// <summary>
-    ///     把 JSON 包成请求体
+    ///     把请求 DTO 包成请求体
     /// </summary>
-    /// <param name="body">请求体</param>
+    /// <param name="body">请求 DTO</param>
     /// <returns>UTF-8 的 JSON 内容</returns>
-    protected static StringContent Json(JsonNode body)
-        => new(body.ToJsonString(JsonOptions), Encoding.UTF8, "application/json");
+    protected static StringContent Json(object body)
+        => new(JsonSerializer.Serialize(body, JsonOptions), Encoding.UTF8, "application/json");
 
     /// <summary>
     ///     发送上游请求
@@ -115,7 +116,7 @@ internal static class ChatOut
     /// </summary>
     /// <param name="request">客户端请求</param>
     /// <returns>拼好的文本，没有消息时为空串</returns>
-    public static string PromptText(ChatRequest request)
+    public static string PromptText(ChatGptRequest request)
     {
         var builder = new StringBuilder();
         foreach (var message in request.Messages)
@@ -131,23 +132,17 @@ internal static class ChatOut
     ///     把消息列表转成上游要的 <c>messages</c> 数组
     /// </summary>
     /// <param name="request">客户端请求</param>
-    /// <returns>上游格式的数组</returns>
+    /// <returns>上游格式的列表</returns>
     /// <remarks>
     ///     <c>content</c> 可能是字符串也可能是多模态数组，直接克隆原样带过去，
     ///     不为它造联合类型。
     /// </remarks>
-    public static JsonArray Messages(ChatRequest request)
-    {
-        var array = new JsonArray();
-        foreach (var message in request.Messages)
-            array.Add(new JsonObject
-            {
-                ["role"] = message.Role,
-                ["content"] = message.Content?.DeepClone()
-            });
-
-        return array;
-    }
+    public static List<ChatGptMessage> Messages(ChatGptRequest request)
+        => [.. request.Messages.Select(message => new ChatGptMessage
+        {
+            Role = message.Role,
+            Content = message.Content?.DeepClone()
+        })];
 
     /// <summary>
     ///     取一段内容的纯文本

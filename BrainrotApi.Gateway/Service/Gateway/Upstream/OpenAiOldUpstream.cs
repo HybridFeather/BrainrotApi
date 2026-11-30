@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
-using BrainrotApi.Gateway.Object.DataTransfer.Gateway;
+using BrainrotApi.Core.Object.DataTransfer.Chat;
+using BrainrotApi.Core.Object.DataTransfer.Model;
 using Microsoft.AspNetCore.Http;
 
 namespace BrainrotApi.Gateway.Service.Gateway.Upstream;
@@ -29,14 +30,15 @@ public class OpenAiOldUpstream(HttpClient httpClient) : MockUpstreamBase(httpCli
     /// <param name="request">客户端请求</param>
     /// <param name="response">客户端响应</param>
     /// <param name="cancellationToken">取消令牌</param>
-    public async Task RelayAsync(ChatRequest request, HttpResponse response, CancellationToken cancellationToken)
+    public async Task RelayAsync(ChatGptRequest request, HttpResponse response, CancellationToken cancellationToken)
     {
-        var payload = new JsonObject
+        var payload = new ChatGptRequest
         {
-            ["model"] = request.Model,
-            ["messages"] = ChatOut.Messages(request),
-            ["stream"] = request.Stream,
-            ["stream_options"] = new JsonObject { ["include_usage"] = true }
+            Model = request.Model,
+            Messages = ChatOut.Messages(request),
+            Stream = request.Stream,
+            StreamOptions = new ChatGptStreamOptions { IncludeUsage = true },
+            Fail = request.Fail
         };
 
         using var message = new HttpRequestMessage(HttpMethod.Post, $"{BaseUrl}/v1/chat/completions")

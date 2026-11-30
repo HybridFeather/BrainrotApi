@@ -9,7 +9,6 @@ namespace BrainrotApi.Infrastructure.Filter;
 /// </summary>
 /// <remarks>
 ///     对应 new-api: middleware/permission.go 的 <c>RequireRoutePermission</c>。
-///     它依赖认证过滤器先写入的用户标识，因此必须与 <see cref="UserAuthFilter" /> 等成对挂载，
 ///     并且 <see cref="Order" /> 要大于认证过滤器的值。
 /// </remarks>
 public class RbacAuthorizationFilter(ILogger<RbacAuthorizationFilter> logger)

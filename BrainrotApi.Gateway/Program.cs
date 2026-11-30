@@ -6,6 +6,7 @@ using BrainrotApi.Core.Setting;
 using BrainrotApi.Gateway.Filter;
 using BrainrotApi.Gateway.Service.Gateway;
 using BrainrotApi.Gateway.Service.Gateway.Background;
+using BrainrotApi.Gateway.Service.Gateway.Upstream;
 using Microsoft.Extensions.Options;
 using SqlSugar;
 
@@ -49,6 +50,7 @@ public class Program
         builder.Services.AddHttpContextAccessor();
 
         RegisterServices(builder.Services);
+        RegisterUpstreams(builder.Services);
 
         // 暂时注释：数据库还没建，实体与仓储只是"代码先写好"的状态。
         // 打开它意味着启动时必须给出 ConnectionStrings:DefaultConnection，否则启动即失败。
@@ -106,6 +108,30 @@ public class Program
         services.AddScoped<RerankService>();
         services.AddScoped<ResponsesService>();
         services.AddScoped<ToolsService>();
+    }
+
+    /// <summary>
+    ///     注册上游适配器
+    /// </summary>
+    /// <param name="services">服务容器</param>
+    private static void RegisterUpstreams(IServiceCollection services)
+    {
+        // 上游是 BrainrotApi.MockAi，端口在它自己的 launchSettings 里。
+        // 超时不设在 HttpClient 上：默认 100 秒会把长流掐断，交给 CancellationToken 控制。
+        // PooledConnectionLifetime 用来避免长命连接把 DNS 变更固定住。
+        services.AddSingleton(new HttpClient(new SocketsHttpHandler
+        {
+            PooledConnectionLifetime = TimeSpan.FromMinutes(5)
+        })
+        {
+            Timeout = Timeout.InfiniteTimeSpan
+        });
+
+        // 四条协议各一个适配器，无状态，用完即弃
+        services.AddTransient<IUpstream, OpenAiOldUpstream>();
+        services.AddTransient<IUpstream, OpenAiNewUpstream>();
+        services.AddTransient<IUpstream, ClaudeUpstream>();
+        services.AddTransient<IUpstream, GeminiUpstream>();
     }
 
     /// <summary>

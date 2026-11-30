@@ -1,8 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
     <!--
-        模拟上游：只提供四条假协议，不连数据库、不引用 Core。
-        故意保持零依赖，方便单独启动与替换。
+        模拟上游：只提供四条假协议，不连数据库。
+        引用 Core 是为了复用各家的 chat DTO，避免在控制器里手搓 JSON。
     -->
+
+    <ItemGroup>
+        <ProjectReference Include="..\BrainrotApi.Core\BrainrotApi.Core.csproj"/>
+    </ItemGroup>
 
 </Project>

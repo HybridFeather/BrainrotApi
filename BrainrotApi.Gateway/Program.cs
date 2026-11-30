@@ -15,8 +15,12 @@ namespace BrainrotApi.Gateway;
 ///     中转服务的启动入口
 /// </summary>
 /// <remarks>
-///     已有一条链路：<c>POST /v1/chat/completions</c>，带令牌鉴权，但服务内还没有真实转发。
-///     渠道选择、上游调用、用量换算与消费日志都还没接入。
+///     <b>演示阶段：数据库与设置都没接。</b>仓储、<c>OptionService</c> 与令牌鉴权整段注释掉了，
+///     宿主不读库也能启动，只为验证 <c>POST /v1/chat/completions</c> 的流式响应。
+///     <para>
+///     因此当前只有这条链路是活的，且返回的是写死的演示文章；<c>/v1/models</c> 因为
+///     <c>ModelsService</c> 一并摘掉而不可用。渠道选择、上游调用、用量换算与消费日志都还没接入。
+///     </para>
 ///     <para>
 ///     <c>/v1</c> 面走上游契约，**不注册**管理面的 <c>BaseResponse</c> 包装与异常兜底过滤器。
 ///     </para>
@@ -35,15 +39,21 @@ public class Program
 
         builder.Services.AddControllers(options =>
         {
-            // 全部 /v1 端点都要令牌鉴权，与 Go 版把中间件挂在 /v1 路由组同效
-            options.Filters.Add<TokenAuthFilter>();
+            // 全部 /v1 端点都要令牌鉴权，与 Go 版把中间件挂在 /v1 路由组同效。
+            // 暂时注释：鉴权要读 tokens / users 两张表，而演示阶段还没建库。
+            // 恢复时与下面 RegisterRepositories 的调用一起打开。
+            // options.Filters.Add<TokenAuthFilter>();
         });
 
         // 控制器是 POCO、不继承 ControllerBase，要拿 HttpResponse 只能靠访问器
         builder.Services.AddHttpContextAccessor();
 
         RegisterServices(builder.Services);
-        RegisterRepositories(builder.Services);
+
+        // 暂时注释：数据库还没建，实体与仓储只是"代码先写好"的状态。
+        // 打开它意味着启动时必须给出 ConnectionStrings:DefaultConnection，否则启动即失败。
+        // 恢复时同时打开本方法、TokenAuthFilter 注册，以及下面 ReloadAsync 的调用。
+        // RegisterRepositories(builder.Services);
 
         var app = builder.Build();
 
@@ -53,7 +63,7 @@ public class Program
         }
 
         // 设置是扣费的输入，读坏了就别启动，不要带着错的倍率对外服务
-        await app.Services.GetRequiredService<OptionService>().ReloadAsync();
+        //await app.Services.GetRequiredService<OptionService>().ReloadAsync();
 
         app.UseHttpsRedirection();
 
@@ -88,7 +98,9 @@ public class Program
         services.AddScoped<FineTunesService>();
         services.AddScoped<ImagesService>();
         services.AddScoped<MessagesService>();
-        services.AddScoped<ModelsService>();
+        // 暂时注释：ModelsService 依赖 AbilityRepository 与 OptionService，两者随数据库一起摘掉了。
+        // 演示阶段不碰 /v1/models，恢复数据库接线后再打开。
+        // services.AddScoped<ModelsService>();
         services.AddScoped<ModerationsService>();
         services.AddScoped<RealtimeService>();
         services.AddScoped<RerankService>();

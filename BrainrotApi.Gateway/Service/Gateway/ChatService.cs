@@ -128,7 +128,7 @@ public class ChatService(ILogger<ChatService> logger)
 
             // 演示里无条件补一帧 usage。真实实现要看请求是否带 stream_options.include_usage，
             // 不带的话上游根本不发这一帧，计费只能靠自己数 token。
-            await WriteUsageAsync(response, id, request.Model, created, cancellationToken);
+            await WriteUsageAsync(response, request, id, created, cancellationToken);
 
             await WriteDoneAsync(response, cancellationToken);
         }
@@ -214,24 +214,24 @@ public class ChatService(ILogger<ChatService> logger)
     ///     写一帧用量统计
     /// </summary>
     /// <param name="response">响应对象</param>
+    /// <param name="request">客户端请求，用来估输入侧用量</param>
     /// <param name="id">本次响应的标识</param>
-    /// <param name="model">模型名</param>
     /// <param name="created">创建时间，Unix 秒</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <remarks>
     ///     这一帧的 <c>choices</c> 是空数组，客户端不能假设每帧都有内容。
     /// </remarks>
-    private static Task WriteUsageAsync(HttpResponse response, string id, string model, long created,
+    private static Task WriteUsageAsync(HttpResponse response, ChatRequest request, string id, long created,
         CancellationToken cancellationToken)
     {
-        var usage = EstimateUsage(null, DemoArticle);
+        var usage = EstimateUsage(request, DemoArticle);
 
         var chunk = new JsonObject
         {
             ["id"] = id,
             ["object"] = "chat.completion.chunk",
             ["created"] = created,
-            ["model"] = model,
+            ["model"] = request.Model,
             ["choices"] = new JsonArray(),
             ["usage"] = new JsonObject
             {

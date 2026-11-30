@@ -38,6 +38,9 @@ public class Program
             options.Filters.Add<TokenAuthFilter>();
         });
 
+        // 控制器是 POCO、不继承 ControllerBase，要拿 HttpResponse 只能靠访问器
+        builder.Services.AddHttpContextAccessor();
+
         RegisterServices(builder.Services);
         RegisterRepositories(builder.Services);
 
@@ -52,6 +55,11 @@ public class Program
         await app.Services.GetRequiredService<OptionService>().ReloadAsync();
 
         app.UseHttpsRedirection();
+
+        // 演示页：wwwroot/index.html 直接由静态文件中间件托管，不需要任何外部资源
+        app.UseDefaultFiles();
+        app.UseStaticFiles();
+
         app.MapControllers();
 
         await app.RunAsync();

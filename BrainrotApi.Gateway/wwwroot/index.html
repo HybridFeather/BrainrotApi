@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>/v1/chat/completions 流式演示</title>
+    <style>
+        :root {
+            --bg: #f6f7f9;
+            --panel: #ffffff;
+            --line: #dfe3e8;
+            --text: #1f2328;
+            --muted: #6b7280;
+            --accent: #2563eb;
+            --ok: #15803d;
+            --err: #b91c1c;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 24px;
+            background: var(--bg);
+            color: var(--text);
+            font: 14px/1.6 -apple-system, "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+        }
+
+        h1 { font-size: 18px; margin: 0 0 4px; }
+
+        .sub { color: var(--muted); font-size: 12px; margin-bottom: 20px; }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(280px, 380px) 1fr;
+            gap: 16px;
+            align-items: start;
+        }
+
+        @media (max-width: 900px) {
+            .layout { grid-template-columns: 1fr; }
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 14px;
+        }
+
+        label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+        label:first-child { margin-top: 0; }
+
+        input[type=text], textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            font: inherit;
+            color: inherit;
+            background: #fff;
+        }
+
+        textarea { resize: vertical; min-height: 72px; }
+
+        .row { display: flex; gap: 10px; align-items: center; margin-top: 14px; }
+
+        button {
+            padding: 8px 16px;
+            border: 0;
+            border-radius: 6px;
+            background: var(--accent);
+            color: #fff;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        button:disabled { opacity: .5; cursor: not-allowed; }
+        button.ghost { background: #eef1f5; color: var(--text); }
+
+        .stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+
+        .stats b { color: var(--text); font-weight: 600; }
+
+        #output {
+            min-height: 180px;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        #output .caret {
+            display: inline-block;
+            width: 7px;
+            height: 1em;
+            margin-left: 1px;
+            background: var(--accent);
+            vertical-align: -2px;
+            animation: blink 1s steps(1) infinite;
+        }
+
+        @keyframes blink { 50% { opacity: 0; } }
+
+        #raw {
+            max-height: 260px;
+            overflow: auto;
+            margin: 0;
+            padding: 10px;
+            background: #0f172a;
+            color: #cbd5e1;
+            border-radius: 6px;
+            font: 12px/1.5 ui-monospace, Consolas, monospace;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        details { margin-top: 14px; }
+        summary { cursor: pointer; font-size: 12px; color: var(--muted); }
+
+        .bad { color: var(--err); }
+        .good { color: var(--ok); }
+    </style>
+</head>
+<body>
+
+<h1>/v1/chat/completions 流式演示</h1>
+<div class="sub">
+    网关当前返回的是写死的演示文章：每 500ms 一帧，共十几帧。这一页只用 fetch 与 ReadableStream 手工拆 SSE，
+    没有任何外部依赖，方便看清帧的边界。
+</div>
+
+<div class="layout">
+    <div class="panel">
+        <label for="token">API 令牌（sk- 开头，走 TokenAuthFilter）</label>
+        <input type="text" id="token" placeholder="sk-..." autocomplete="off" spellcheck="false">
+
+        <label for="prompt">用户消息</label>
+        <textarea id="prompt">随便说点什么</textarea>
+
+        <label>
+            <input type="checkbox" id="stream" checked> 流式（stream = true）
+        </label>
+
+        <div class="row">
+            <button id="send">发送</button>
+            <button id="clear" class="ghost">清空</button>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="stats">
+            <span>状态码 <b id="stat-status">—</b></span>
+            <span>Content-Type <b id="stat-ctype">—</b></span>
+            <span>帧数 <b id="stat-frames">0</b></span>
+            <span>首帧 <b id="stat-first">—</b></span>
+            <span>总耗时 <b id="stat-total">—</b></span>
+        </div>
+
+        <div id="output"></div>
+
+        <details>
+            <summary>原始帧</summary>
+            <pre id="raw"></pre>
+        </details>
+    </div>
+</div>
+
+<script>
+    const el = (id) => document.getElementById(id);
+
+    const output = el('output');
+    const raw = el('raw');
+    let running = false;
+
+    el('clear').addEventListener('click', () => {
+        output.textContent = '';
+        raw.textContent = '';
+        setStats({ status: '—', ctype: '—', frames: 0, first: '—', total: '—' });
+    });
+
+    el('send').addEventListener('click', () => {
+        if (!running) send();
+    });
+
+    function setStats({ status, ctype, frames, first, total }) {
+        if (status !== undefined) el('stat-status').textContent = status;
+        if (ctype !== undefined) el('stat-ctype').textContent = ctype;
+        if (frames !== undefined) el('stat-frames').textContent = frames;
+        if (first !== undefined) el('stat-first').textContent = first;
+        if (total !== undefined) el('stat-total').textContent = total;
+    }
+
+    function appendRaw(text) {
+        raw.textContent += text + '\n';
+        raw.scrollTop = raw.scrollHeight;
+    }
+
+    function showCaret(on) {
+        document.querySelector('#output .caret')?.remove();
+        if (on) {
+            const caret = document.createElement('span');
+            caret.className = 'caret';
+            output.appendChild(caret);
+        }
+    }
+
+    async function send() {
+        running = true;
+        el('send').disabled = true;
+        output.textContent = '';
+        raw.textContent = '';
+        setStats({ status: '—', ctype: '—', frames: 0, first: '—', total: '—' });
+
+        const stream = el('stream').checked;
+        const token = el('token').value.trim();
+
+        const headers = { 'Content-Type': 'application/json' };
+        if (token) headers['Authorization'] = 'Bearer ' + token;
+
+        const started = performance.now();
+
+        try {
+            const res = await fetch('/v1/chat/completions', {
+                method: 'POST',
+                headers,
+                body: JSON.stringify({
+                    model: 'demo-model',
+                    stream,
+                    messages: [{ role: 'user', content: el('prompt').value }]
+                })
+            });
+
+            setStats({ status: res.status, ctype: res.headers.get('content-type') || '(无)' });
+
+            if (!res.ok) {
+                const text = await res.text();
+                appendRaw(text);
+                output.innerHTML = '';
+                const note = document.createElement('div');
+                note.className = 'bad';
+                note.textContent = `HTTP ${res.status}`;
+                output.appendChild(note);
+                output.appendChild(document.createTextNode(' ' + text));
+                return;
+            }
+
+            if (stream) await readStream(res, started);
+            else await readWhole(res, started);
+        } catch (error) {
+            appendRaw(String(error));
+            output.textContent = '请求失败：' + error;
+        } finally {
+            setStats({ total: Math.round(performance.now() - started) + ' ms' });
+            showCaret(false);
+            running = false;
+            el('send').disabled = false;
+        }
+    }
+
+    async function readWhole(res, started) {
+        const body = await res.text();
+        appendRaw(body);
+
+        const json = JSON.parse(body);
+        output.textContent = json.choices?.[0]?.message?.content ?? '(没有内容)';
+
+        if (json.usage) {
+            appendRaw(`usage: ${JSON.stringify(json.usage)}`);
+        }
+        setStats({ first: Math.round(performance.now() - started) + ' ms' });
+    }
+
+    async function readStream(res, started) {
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder('utf-8');
+        let buffer = '';
+        let frames = 0;
+        let firstFrameAt = null;
+        let finished = false;
+
+        showCaret(true);
+
+        for (;;) {
+            const { value, done } = await reader.read();
+            if (done) break;
+
+            // stream: true 让多字节字符被切在包边界时也能正确还原
+            buffer += decoder.decode(value, { stream: true });
+            buffer = buffer.replace(/\r\n/g, '\n');
+
+            let boundary;
+            while ((boundary = buffer.indexOf('\n\n')) !== -1) {
+                const frame = buffer.slice(0, boundary);
+                buffer = buffer.slice(boundary + 2);
+
+                const result = handleFrame(frame);
+                if (result.counted) {
+                    frames += 1;
+                    if (firstFrameAt === null) {
+                        firstFrameAt = Math.round(performance.now() - started);
+                        setStats({ first: firstFrameAt + ' ms' });
+                    }
+                    setStats({ frames });
+                }
+
+                if (result.done) {
+                    finished = true;
+                    break;
+                }
+            }
+
+            if (finished) break;
+        }
+
+        // 收到 [DONE] 才是正常结束；没收到说明连接被掐断
+        if (!finished) {
+            appendRaw('⚠ 没有收到 [DONE]，连接提前结束');
+            output.appendChild(document.createElement('span')).className = 'bad';
+            output.lastChild.textContent = '（连接中断）';
+        }
+
+        if (frames === 0) output.textContent = '(没有收到任何帧)';
+    }
+
+    // 按 SSE 规范拆一帧：可能有多个 data: 行，要拼成一段文本
+    function handleFrame(frame) {
+        const lines = frame.split('\n');
+        const dataLines = [];
+
+        for (const line of lines) {
+            if (line.startsWith('data:')) {
+                // 冒号后那个空格是可选的，去掉一个即可
+                dataLines.push(line.slice(5).replace(/^ /, ''));
+            } else if (line.startsWith(':') || line.length === 0) {
+                // 注释行（心跳）与空行，原样忽略
+                continue;
+            } else {
+                // event: / id: / retry: 等字段，本演示用不到，但要知道它们的存在
+                appendRaw('[非 data 行] ' + line);
+            }
+        }
+
+        if (dataLines.length === 0) return { counted: false, done: false };
+
+        const payload = dataLines.join('\n');
+        appendRaw(payload);
+
+        if (payload === '[DONE]') return { counted: false, done: true };
+
+        let json;
+        try {
+            json = JSON.parse(payload);
+        } catch {
+            appendRaw('⚠ 这一帧不是合法 JSON');
+            return { counted: false, done: false };
+        }
+
+        const delta = json.choices?.[0]?.delta;
+        if (delta?.content) {
+            showCaret(false);
+            output.appendChild(document.createTextNode(delta.content));
+            showCaret(true);
+        }
+
+        return { counted: true, done: false };
+    }
+</script>
+
+</body>
+</html>

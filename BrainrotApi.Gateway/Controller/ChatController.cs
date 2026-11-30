@@ -19,15 +19,25 @@ namespace BrainrotApi.Gateway.Controller;
 /// </remarks>
 [ApiController]
 [Route("v1/chat")]
-public class ChatController(ChatService service)
+public class ChatController(ChatService service, IHttpContextAccessor httpContextAccessor)
 {
     /// <summary>
     ///     创建一次对话补全
     /// </summary>
     /// <param name="request">OpenAI 格式请求</param>
-    /// <returns>OpenAI 格式响应；流式模式尚未实现</returns>
+    /// <returns>响应写完即完成</returns>
+    /// <remarks>
+    ///     返回类型是 <see cref="Task" /> 而不是 <c>Task&lt;T&gt;</c>：响应体由 Service 直接写进
+    ///     <c>HttpResponse</c>，MVC 不再插手序列化。流式响应根本不会「返回一个对象」，
+    ///     它是一边收一边写；非流式分支也要保留原样透传上游字节的能力，同样不能经过输出格式器。
+    /// </remarks>
     [HttpPost]
     [Route("completions")]
-    public Task<ChatResponse> CompletionsAsync(ChatRequest request)
-        => service.CompletionsAsync(request);
+    public Task CompletionsAsync(ChatRequest request)
+    {
+        var http = httpContextAccessor.HttpContext
+                   ?? throw new InvalidOperationException("当前请求没有 HttpContext，无法写出响应。");
+
+        return service.CompletionsAsync(request, http);
+    }
 }

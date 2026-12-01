@@ -1,4 +1,4 @@
-using System.Text;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using BrainrotApi.Core.Object.DataTransfer.Chat;
 using BrainrotApi.Core.Object.DataTransfer.Model;
@@ -17,6 +17,11 @@ namespace BrainrotApi.Gateway.Service.Gateway.Upstream;
 ///         <item>正文在 <c>candidates[0].content.parts[].text</c>，可能是多段；</item>
 ///         <item><c>usageMetadata</c> 每帧都有且是累计值，取最后一帧即可，不能累加。</item>
 ///     </list>
+///     <para>
+///         <b>与非流式共用一个 DTO</b>：它的流帧和非流式响应同形，都是
+///         <c>candidates[]</c> + <c>usageMetadata</c>，不像 Claude 那样每种事件一个结构，
+///         所以 <see cref="GeminiChatResponse" /> 一个类型就够。
+///     </para>
 /// </remarks>
 public class GeminiUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient), IUpstream
 {
@@ -44,7 +49,7 @@ public class GeminiUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient
                     Parts = [new GeminiChatPart { Text = ChatOut.PromptText(request) }]
                 }
             ],
-            Fail = request.Fail
+            FailAfter = request.FailAfter
         };
 
         var method = request.Stream ? "streamGenerateContent?alt=sse" : "generateContent";
@@ -63,45 +68,61 @@ public class GeminiUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient
 
         if (!request.Stream)
         {
-            var whole = await JsonNode.ParseAsync(stream, cancellationToken: cancellationToken);
+            var whole = await JsonSerializer.DeserializeAsync<GeminiChatResponse>(stream, JsonOptions,
+                cancellationToken);
+
+            if (whole is null)
+            {
+                await OpenAiStreamWriter.WriteErrorAsync(response, StatusCodes.Status502BadGateway,
+                    "上游返回了无法解析的响应。", cancellationToken);
+                return;
+            }
+
             await OpenAiStreamWriter.WriteWholeAsync(response, Whole(whole, request.Model), cancellationToken);
             return;
         }
 
-        var writer = new OpenAiStreamWriter(response, request.Model);
+        await RelayStreamAsync(response, stream, request.Model, cancellationToken);
+    }
+
+    /// <summary>
+    ///     逐帧转发流式响应
+    /// </summary>
+    /// <param name="response">客户端响应</param>
+    /// <param name="stream">上游响应体流</param>
+    /// <param name="model">对外声称的模型名</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    private static async Task RelayStreamAsync(HttpResponse response, Stream stream, string model,
+        CancellationToken cancellationToken)
+    {
+        var writer = new OpenAiStreamWriter(response, model);
         await writer.StartAsync(cancellationToken);
 
-        ChatGptUsage? usage = null;
+        GeminiChatResponse? usageFrame = null;
         string? finishReason = null;
         string? error = null;
 
-        await foreach (var frame in SseReader.ReadAsync(stream, cancellationToken))
+        await foreach (var sseEvent in SseReader.ReadAsync(stream, cancellationToken))
         {
-            if (!TryParse(frame.Data, out var node) || node is null) continue;
+            var frame = TryParse(sseEvent.Data);
+            if (frame is null) continue;
 
-            // Gemini 没有事件名，出错时帧里直接是一个 error 对象
-            if (node["error"] is { } failure)
+            // 流内错误：形状是顶层一个 error 对象，没有 candidates
+            if (frame.Error is { } failure)
             {
-                error = failure["message"]?.GetValue<string>() ?? "上游在流中途报错";
+                error = string.IsNullOrEmpty(failure.Message) ? "上游在流中途报错" : failure.Message;
                 break;
             }
 
-            // 没有事件名，只能看 candidates[0] 里的内容
-            var candidate = node["candidates"]?[0];
+            var candidate = frame.Candidates.Count > 0 ? frame.Candidates[0] : null;
             if (candidate is null) continue;
 
             await writer.DeltaAsync(TextOf(candidate), cancellationToken);
 
-            finishReason = MapFinishReason(candidate["finishReason"]?.GetValue<string>()) ?? finishReason;
+            finishReason = MapFinishReason(candidate.FinishReason) ?? finishReason;
 
             // 累计值，直接覆盖而不是累加
-            if (node["usageMetadata"] is { } metadata)
-                usage = new ChatGptUsage
-                {
-                    PromptTokens = metadata["promptTokenCount"]?.GetValue<int>() ?? 0,
-                    CompletionTokens = metadata["candidatesTokenCount"]?.GetValue<int>() ?? 0,
-                    TotalTokens = metadata["totalTokenCount"]?.GetValue<int>() ?? 0
-                };
+            if (frame.UsageMetadata is not null) usageFrame = frame;
         }
 
         if (error is not null)
@@ -110,22 +131,54 @@ public class GeminiUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient
             return;
         }
 
-        await writer.FinishAsync(finishReason, usage, cancellationToken);
+        await writer.FinishAsync(finishReason, ToUsage(usageFrame?.UsageMetadata), cancellationToken);
+    }
+
+    /// <summary>
+    ///     把一帧解析成响应对象
+    /// </summary>
+    /// <param name="data">帧内容</param>
+    /// <returns>非 JSON 帧返回 null</returns>
+    private static GeminiChatResponse? TryParse(string data)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize<GeminiChatResponse>(data, JsonOptions);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
     }
 
     /// <summary>
     ///     取一个候选里的全部文本片段
-    /// </summary>    /// <param name="candidate">候选节点</param>
+    /// </summary>
+    /// <param name="candidate">候选</param>
     /// <returns>拼接后的文本</returns>
-    private static string TextOf(JsonNode candidate)
+    private static string TextOf(GeminiChatCandidate candidate)
     {
-        if (candidate["content"]?["parts"] is not JsonArray parts) return string.Empty;
+        var parts = candidate.Content?.Parts;
+        if (parts is null || parts.Count == 0) return string.Empty;
 
-        var builder = new StringBuilder();
-        foreach (var part in parts)
-            builder.Append(part?["text"]?.GetValue<string>() ?? string.Empty);
+        return string.Concat(parts.Select(part => part.Text));
+    }
 
-        return builder.ToString();
+    /// <summary>
+    ///     把 Gemini 的用量转成 OpenAI 的字段
+    /// </summary>
+    /// <param name="usage">上游用量，可能为 null</param>
+    /// <returns>OpenAI 的用量；输入为 null 时返回 null</returns>
+    private static ChatGptUsage? ToUsage(GeminiChatUsage? usage)
+    {
+        return usage is null
+            ? null
+            : new ChatGptUsage
+            {
+                PromptTokens = usage.PromptTokenCount,
+                CompletionTokens = usage.CandidatesTokenCount,
+                TotalTokens = usage.TotalTokenCount
+            };
     }
 
     /// <summary>
@@ -144,15 +197,14 @@ public class GeminiUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient
     };
 
     /// <summary>
-    ///     从非流式响应里取正文与用量
+    ///     把非流式响应转成 OpenAI 形状
     /// </summary>
-    /// <param name="node">上游响应</param>
+    /// <param name="upstream">上游响应</param>
     /// <param name="model">对外声称的模型名</param>
     /// <returns>OpenAI chat 形状的响应</returns>
-    private static ChatGptResponse Whole(JsonNode? node, string model)
+    private static ChatGptResponse Whole(GeminiChatResponse upstream, string model)
     {
-        var candidate = node?["candidates"]?[0];
-        var metadata = node?["usageMetadata"];
+        var candidate = upstream.Candidates.Count > 0 ? upstream.Candidates[0] : null;
 
         return new ChatGptResponse
         {
@@ -169,17 +221,10 @@ public class GeminiUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient
                         Role = "assistant",
                         Content = JsonValue.Create(candidate is null ? string.Empty : TextOf(candidate))
                     },
-                    FinishReason = MapFinishReason(candidate?["finishReason"]?.GetValue<string>()) ?? "stop"
+                    FinishReason = MapFinishReason(candidate?.FinishReason) ?? "stop"
                 }
             ],
-            Usage = metadata is null
-                ? null
-                : new ChatGptUsage
-                {
-                    PromptTokens = metadata["promptTokenCount"]?.GetValue<int>() ?? 0,
-                    CompletionTokens = metadata["candidatesTokenCount"]?.GetValue<int>() ?? 0,
-                    TotalTokens = metadata["totalTokenCount"]?.GetValue<int>() ?? 0
-                }
+            Usage = ToUsage(upstream.UsageMetadata)
         };
     }
 }

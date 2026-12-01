@@ -72,8 +72,19 @@ public static class SseWriter
     /// <param name="json">响应体</param>
     /// <param name="cancellationToken">取消令牌</param>
     public static Task WriteJsonAsync(HttpResponse response, string json, CancellationToken cancellationToken)
+        => WriteJsonAsync(response, StatusCodes.Status200OK, json, cancellationToken);
+
+    /// <summary>
+    ///     用指定状态码写一个完整 JSON，用于错误响应
+    /// </summary>
+    /// <param name="response">响应对象</param>
+    /// <param name="statusCode">HTTP 状态码</param>
+    /// <param name="json">响应体</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    public static Task WriteJsonAsync(HttpResponse response, int statusCode, string json,
+        CancellationToken cancellationToken)
     {
-        response.StatusCode = StatusCodes.Status200OK;
+        response.StatusCode = statusCode;
         response.ContentType = "application/json; charset=utf-8";
         return response.WriteAsync(json, cancellationToken);
     }

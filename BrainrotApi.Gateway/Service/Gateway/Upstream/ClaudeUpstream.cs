@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using BrainrotApi.Core.Object.DataTransfer.Chat;
 using BrainrotApi.Core.Object.DataTransfer.Model;
@@ -17,7 +18,8 @@ namespace BrainrotApi.Gateway.Service.Gateway.Upstream;
 ///         <item>结束原因叫 <c>stop_reason</c>，取值 <c>end_turn</c>，要映射成 OpenAI 的 <c>stop</c>。</item>
 ///     </list>
 ///     <para>
-///         还有 <c>ping</c> 心跳事件，必须能安静地忽略。
+///         上游响应用 <see cref="ClaudeChatResponse" /> 与 <see cref="ClaudeStreamEvent" /> 强类型承接，
+///         字段名拼错在编译期就会暴露；跨格式转换本来就要重建，解析时丢掉的未知字段不算额外损失。
 ///     </para>
 /// </remarks>
 public class ClaudeUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient), IUpstream
@@ -46,7 +48,7 @@ public class ClaudeUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient
                 Content = message.Content?.DeepClone()
             })],
             Stream = request.Stream,
-            Fail = request.Fail
+            FailAfter = request.FailAfter
         };
 
         using var message = new HttpRequestMessage(HttpMethod.Post, $"{BaseUrl}/v1/messages")
@@ -69,14 +71,37 @@ public class ClaudeUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient
 
         if (!request.Stream)
         {
-            var whole = await JsonNode.ParseAsync(stream, cancellationToken: cancellationToken);
+            var whole = await JsonSerializer.DeserializeAsync<ClaudeChatResponse>(stream, JsonOptions,
+                cancellationToken);
+
+            if (whole is null)
+            {
+                await OpenAiStreamWriter.WriteErrorAsync(response, StatusCodes.Status502BadGateway,
+                    "上游返回了无法解析的响应。", cancellationToken);
+                return;
+            }
+
             await OpenAiStreamWriter.WriteWholeAsync(response, Whole(whole, request.Model), cancellationToken);
             return;
         }
 
-        var writer = new OpenAiStreamWriter(response, request.Model);
+        await RelayStreamAsync(response, stream, request.Model, cancellationToken);
+    }
+
+    /// <summary>
+    ///     逐事件转发流式响应
+    /// </summary>
+    /// <param name="response">客户端响应</param>
+    /// <param name="stream">上游响应体流</param>
+    /// <param name="model">对外声称的模型名</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    private static async Task RelayStreamAsync(HttpResponse response, Stream stream, string model,
+        CancellationToken cancellationToken)
+    {
+        var writer = new OpenAiStreamWriter(response, model);
         await writer.StartAsync(cancellationToken);
 
+        // 用量分两半到达，必须跨事件攒着
         var promptTokens = 0;
         var completionTokens = 0;
         string? finishReason = null;
@@ -84,32 +109,37 @@ public class ClaudeUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient
 
         await foreach (var frame in SseReader.ReadAsync(stream, cancellationToken))
         {
-            if (!TryParse(frame.Data, out var node) || node is null) continue;
+            var streamEvent = TryParse(frame.Data);
+            if (streamEvent is null) continue;
 
-            switch (frame.Name)
+            switch (streamEvent)
             {
-                case "message_start":
-                    promptTokens = node["message"]?["usage"]?["input_tokens"]?.GetValue<int>() ?? 0;
+                case ClaudeMessageStartEvent start:
+                    promptTokens = start.Message?.Usage?.InputTokens ?? 0;
                     break;
 
-                case "content_block_delta":
-                    await writer.DeltaAsync(node["delta"]?["text"]?.GetValue<string>() ?? string.Empty,
-                        cancellationToken);
+                case ClaudeContentBlockDeltaEvent { Delta: { } delta }:
+                    if (delta.Type != "text_delta")
+                    {
+                        // thinking_delta / input_json_delta 尚未实现。
+                        // 静默跳过会让「工具调用失效」变成一句「模型有时不回话」，所以显式失败。
+                        error = $"网关尚不支持 Claude 的 {delta.Type} 增量。";
+                        break;
+                    }
+
+                    await writer.DeltaAsync(delta.Text ?? string.Empty, cancellationToken);
                     break;
 
-                case "message_delta":
-                    completionTokens = node["usage"]?["output_tokens"]?.GetValue<int>() ?? completionTokens;
-                    finishReason = MapStopReason(node["delta"]?["stop_reason"]?.GetValue<string>());
+                case ClaudeMessageDeltaEvent messageDelta:
+                    completionTokens = messageDelta.Usage?.OutputTokens ?? completionTokens;
+                    finishReason = MapStopReason(messageDelta.Delta?.StopReason);
                     break;
 
-                case "message_stop":
-                    // 具名收尾事件，没有 [DONE] 这种哨兵
+                case ClaudeStreamErrorEvent streamError:
+                    error = streamError.Error?.Message ?? "上游在流中途报错";
                     break;
 
-                case "error":
-                    // Claude 的流内错误是独立事件，嵌在 error.message 里
-                    error = node["error"]?["message"]?.GetValue<string>() ?? "上游在流中途报错";
-                    break;
+                // message_stop 是具名收尾；content_block_start / stop 在纯文本场景没有有效载荷；ping 忽略
             }
 
             if (error is not null) break;
@@ -130,6 +160,26 @@ public class ClaudeUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient
     }
 
     /// <summary>
+    ///     把一帧解析成具体事件
+    /// </summary>
+    /// <param name="data">帧内容</param>
+    /// <returns>不认识的事件或非 JSON 帧返回 null</returns>
+    /// <remarks>
+    ///     跳过而不是抛：上游新增事件类型、或者中间件插入的私有帧，都不该让整条流断掉。
+    /// </remarks>
+    private static ClaudeStreamEvent? TryParse(string data)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize<ClaudeStreamEvent>(data, JsonOptions);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
     ///     把 Claude 的结束原因映射成 OpenAI 的取值
     /// </summary>
     /// <param name="stopReason">上游取值</param>
@@ -146,22 +196,22 @@ public class ClaudeUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient
     };
 
     /// <summary>
-    ///     从非流式响应里取正文与用量
+    ///     把非流式响应转成 OpenAI 形状
     /// </summary>
-    /// <param name="node">上游响应</param>
+    /// <param name="upstream">上游响应</param>
     /// <param name="model">对外声称的模型名</param>
     /// <returns>OpenAI chat 形状的响应</returns>
-    private static ChatGptResponse Whole(JsonNode? node, string model)
+    private static ChatGptResponse Whole(ClaudeChatResponse upstream, string model)
     {
-        // 正文是 content 数组里的 text 块，不是单个字符串字段
-        var text = node?["content"]?[0]?["text"]?.GetValue<string>() ?? string.Empty;
+        // 正文是 content 数组里各文本块的拼接，不是单个字符串字段
+        var text = string.Concat(upstream.Content.Select(block => block.Text));
 
-        var promptTokens = node?["usage"]?["input_tokens"]?.GetValue<int>() ?? 0;
-        var completionTokens = node?["usage"]?["output_tokens"]?.GetValue<int>() ?? 0;
+        var promptTokens = upstream.Usage?.InputTokens ?? 0;
+        var completionTokens = upstream.Usage?.OutputTokens ?? 0;
 
         return new ChatGptResponse
         {
-            Id = node?["id"]?.GetValue<string>() ?? string.Empty,
+            Id = upstream.Id,
             Created = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
             Model = model,
             Choices =
@@ -170,7 +220,7 @@ public class ClaudeUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient
                 {
                     Index = 0,
                     Message = new ChatGptMessage { Role = "assistant", Content = JsonValue.Create(text) },
-                    FinishReason = MapStopReason(node?["stop_reason"]?.GetValue<string>()) ?? "stop"
+                    FinishReason = MapStopReason(upstream.StopReason) ?? "stop"
                 }
             ],
             Usage = new ChatGptUsage

@@ -1,5 +1,4 @@
 using System.Text.Json;
-using System.Text.Json.Nodes;
 using BrainrotApi.Core.Object.DataTransfer.Chat;
 using BrainrotApi.MockAi.Service;
 using Microsoft.AspNetCore.Mvc;
@@ -14,18 +13,14 @@ namespace BrainrotApi.MockAi.Controller;
 ///     流式事件用匿名对象拼，因为它们不是「响应体」而是协议外壳；
 ///     非流式的响应体走 <see cref="ChatGptNewResponse" />。
 ///     <para>
-///         <c>fail = true</c> 时报错走 <c>event: error</c>，与官方形状一致。
+///         <c>fail_after = N</c> 时在输出 N 帧正文之后走 <c>event: error</c>，
+///         始终不发 <c>response.completed</c>——客户端据此判断这一轮没有正常结束。
 ///     </para>
 /// </remarks>
 [ApiController]
 [Route("v1/responses")]
 public class OpenAiNewController(IHttpContextAccessor httpContextAccessor)
 {
-    /// <summary>
-    ///     勾选 fail 后每帧报错的概率
-    /// </summary>
-    private const double ErrorChance = 0.15;
-
     /// <summary>
     ///     创建一次响应
     /// </summary>
@@ -45,6 +40,13 @@ public class OpenAiNewController(IHttpContextAccessor httpContextAccessor)
 
         if (!body.Stream)
         {
+            // 非流式没有「中途」可言：要注入失败就在写出任何字节之前整块报错
+            if (MockFailure.ShouldFail(body.FailAfter, 0))
+            {
+                await WriteJsonErrorAsync(http.Response, cancellationToken);
+                return;
+            }
+
             await SseWriter.WriteJsonAsync(http.Response, JsonSerializer.Serialize(new ChatGptNewResponse
             {
                 Id = responseId,
@@ -90,11 +92,12 @@ public class OpenAiNewController(IHttpContextAccessor httpContextAccessor)
             item = new { id = messageId, type = "message", role = "assistant", content = Array.Empty<object>() }
         }, cancellationToken);
 
+        var emitted = 0;
         foreach (var piece in DemoArticle.Slice())
         {
             await Task.Delay(DemoArticle.FrameDelay, cancellationToken);
 
-            if (body.Fail && Random.Shared.NextDouble() < ErrorChance)
+            if (MockFailure.ShouldFail(body.FailAfter, emitted))
             {
                 await EventAsync(http.Response, "error", new
                 {
@@ -105,6 +108,7 @@ public class OpenAiNewController(IHttpContextAccessor httpContextAccessor)
                 return;
             }
 
+            emitted++;
             await EventAsync(http.Response, "response.output_text.delta", new
             {
                 type = "response.output_text.delta",
@@ -141,6 +145,27 @@ public class OpenAiNewController(IHttpContextAccessor httpContextAccessor)
                 }
             }
         }, cancellationToken);
+    }
+
+    /// <summary>
+    ///     写一个整块的 500 错误，用于非流式分支的失败注入
+    /// </summary>
+    /// <param name="response">响应对象</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    private static Task WriteJsonErrorAsync(HttpResponse response, CancellationToken cancellationToken)
+    {
+        var body = new
+        {
+            error = new
+            {
+                message = MockError.NextMessage(),
+                type = "server_error",
+                code = "upstream_error"
+            }
+        };
+
+        return SseWriter.WriteJsonAsync(response, StatusCodes.Status500InternalServerError,
+            JsonSerializer.Serialize(body, MockJson.Options), cancellationToken);
     }
 
     /// <summary>

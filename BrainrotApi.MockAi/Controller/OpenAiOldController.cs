@@ -12,20 +12,18 @@ namespace BrainrotApi.MockAi.Controller;
 ///     每帧一个 <c>chat.completion.chunk</c>，内容在 <c>choices[0].delta</c>，是增量不是累积；
 ///     流结束发字面量 <c>data: [DONE]</c>（不是 JSON）。
 ///     <para>
-///         <c>usage</c> 默认不发，只有请求带 <c>stream_options.include_usage</c> 时才补一帧。
-///         请求带 <c>fail = true</c> 时，每帧有概率改写成一帧错误——错误形状按 OpenAI 的
-///         <c>{"error": {...}}</c>，并且不再发 <c>[DONE]</c>，模拟真实的中途失败。
+///         <c>usage</c> 默认不发，只有请求带 <c>stream_options.include_usage</c> 时才补一帧——
+///         这就是网关必须先替客户端补上这个参数、才能拿到用量结算的原因。
+///     </para>
+///     <para>
+///         <c>fail_after = N</c> 时在输出 N 帧正文之后改写成一帧错误，形状按 OpenAI 的
+///         <c>{"error": {...}}</c>，并且**不再发 <c>[DONE]</c>**，模拟真实的中途失败。
 ///     </para>
 /// </remarks>
 [ApiController]
 [Route("v1/chat/completions")]
 public class OpenAiOldController(IHttpContextAccessor httpContextAccessor)
 {
-    /// <summary>
-    ///     勾选 fail 后每帧报错的概率
-    /// </summary>
-    private const double ErrorChance = 0.15;
-
     /// <summary>
     ///     创建一次对话补全
     /// </summary>
@@ -45,6 +43,13 @@ public class OpenAiOldController(IHttpContextAccessor httpContextAccessor)
 
         if (!body.Stream)
         {
+            // 非流式没有「中途」可言：要注入失败就在写出任何字节之前整块报错
+            if (MockFailure.ShouldFail(body.FailAfter, 0))
+            {
+                await WriteJsonErrorAsync(http.Response, cancellationToken);
+                return;
+            }
+
             await SseWriter.WriteJsonAsync(http.Response, JsonSerializer.Serialize(new ChatGptResponse
             {
                 Id = id,
@@ -54,7 +59,11 @@ public class OpenAiOldController(IHttpContextAccessor httpContextAccessor)
                 [
                     new ChatGptChoice
                     {
-                        Message = new ChatGptMessage { Role = "assistant", Content = JsonSerializer.SerializeToNode(DemoArticle.Text) },
+                        Message = new ChatGptMessage
+                        {
+                            Role = "assistant",
+                            Content = JsonSerializer.SerializeToNode(DemoArticle.Text)
+                        },
                         FinishReason = "stop"
                     }
                 ],
@@ -69,25 +78,18 @@ public class OpenAiOldController(IHttpContextAccessor httpContextAccessor)
             new ChatGptMessage { Role = "assistant", Content = JsonSerializer.SerializeToNode(string.Empty) },
             null, null, cancellationToken);
 
+        var emitted = 0;
         foreach (var piece in DemoArticle.Slice())
         {
             await Task.Delay(DemoArticle.FrameDelay, cancellationToken);
 
-            if (body.Fail && Random.Shared.NextDouble() < ErrorChance)
+            if (MockFailure.ShouldFail(body.FailAfter, emitted))
             {
-                await SseWriter.WriteAsync(http.Response, null,
-                    JsonSerializer.Serialize(new
-                    {
-                        error = new
-                        {
-                            message = MockError.NextMessage(),
-                            type = "server_error",
-                            code = "upstream_error"
-                        }
-                    }, MockJson.Options), cancellationToken);
+                await WriteStreamErrorAsync(http.Response, cancellationToken);
                 return;
             }
 
+            emitted++;
             await FrameAsync(http.Response, id, created, body.Model,
                 new ChatGptMessage { Content = JsonSerializer.SerializeToNode(piece) },
                 null, null, cancellationToken);
@@ -100,6 +102,52 @@ public class OpenAiOldController(IHttpContextAccessor httpContextAccessor)
                 Usage(promptTokens, completionTokens), cancellationToken);
 
         await SseWriter.WriteDoneAsync(http.Response, cancellationToken);
+    }
+
+    /// <summary>
+    ///     写一个整块的 500 错误，用于非流式分支的失败注入
+    /// </summary>
+    /// <param name="response">响应对象</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    private static Task WriteJsonErrorAsync(HttpResponse response, CancellationToken cancellationToken)
+    {
+        var body = new
+        {
+            error = new
+            {
+                message = MockError.NextMessage(),
+                type = "server_error",
+                code = "upstream_error"
+            }
+        };
+
+        return SseWriter.WriteJsonAsync(response, StatusCodes.Status500InternalServerError,
+            JsonSerializer.Serialize(body, MockJson.Options), cancellationToken);
+    }
+
+    /// <summary>
+    ///     写一个流内错误帧
+    /// </summary>
+    /// <param name="response">响应对象</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <remarks>
+    ///     流已经开始，状态码改不了，只能往流里补一帧错误；且不能再发 <c>[DONE]</c>，
+    ///     否则客户端会把它当成正常收尾。
+    /// </remarks>
+    private static Task WriteStreamErrorAsync(HttpResponse response, CancellationToken cancellationToken)
+    {
+        var body = new
+        {
+            error = new
+            {
+                message = MockError.NextMessage(),
+                type = "server_error",
+                code = "upstream_error"
+            }
+        };
+
+        return SseWriter.WriteAsync(response, null, JsonSerializer.Serialize(body, MockJson.Options),
+            cancellationToken);
     }
 
     /// <summary>

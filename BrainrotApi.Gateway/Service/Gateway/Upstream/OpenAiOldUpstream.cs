@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using BrainrotApi.Core.Object.DataTransfer.Chat;
 using BrainrotApi.Core.Object.DataTransfer.Model;
+using BrainrotApi.Core.Response;
 using Microsoft.AspNetCore.Http;
 
 namespace BrainrotApi.Gateway.Service.Gateway.Upstream;
@@ -38,7 +39,7 @@ public class OpenAiOldUpstream(HttpClient httpClient) : MockUpstreamBase(httpCli
             Messages = ChatOut.Messages(request),
             Stream = request.Stream,
             StreamOptions = new ChatGptStreamOptions { IncludeUsage = true },
-            Fail = request.Fail
+            FailAfter = request.FailAfter
         };
 
         using var message = new HttpRequestMessage(HttpMethod.Post, $"{BaseUrl}/v1/chat/completions")
@@ -54,20 +55,20 @@ public class OpenAiOldUpstream(HttpClient httpClient) : MockUpstreamBase(httpCli
             return;
         }
 
-        response.StatusCode = (int)upstream.StatusCode;
-        response.ContentType = upstream.Content.Headers.ContentType?.ToString() ?? "application/json; charset=utf-8";
-
         await using var body = await upstream.Content.ReadAsStreamAsync(cancellationToken);
 
-        if (request.Stream) await StartStreamAsync(response, cancellationToken);
+        if (request.Stream)
+        {
+            // 头由传输层统一设：Cache-Control 与 X-Accel-Buffering 少了任何一个，流都会被中间层攒住
+            await ClientResponseWriter.StartSseAsync(response, cancellationToken);
+        }
+        else
+        {
+            response.StatusCode = (int)upstream.StatusCode;
+            response.ContentType = upstream.Content.Headers.ContentType?.ToString() ?? ClientResponseWriter.JsonContentType;
+        }
 
         // 字节级透传：不解析、不重建，上游写什么就转发什么
-        var buffer = new byte[4096];
-        int read;
-        while ((read = await body.ReadAsync(buffer, cancellationToken)) > 0)
-        {
-            await response.Body.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
-            await response.Body.FlushAsync(cancellationToken);
-        }
+        await ClientResponseWriter.CopyStreamAsync(response, body, cancellationToken);
     }
 }

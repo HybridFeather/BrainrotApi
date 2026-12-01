@@ -38,7 +38,7 @@ public class OpenAiNewUpstream(HttpClient httpClient) : MockUpstreamBase(httpCli
             // 新接口的输入叫 input，可以是字符串，也可以是消息数组
             Input = JsonValue.Create(ChatOut.PromptText(request)),
             Stream = request.Stream,
-            Fail = request.Fail
+            FailAfter = request.FailAfter
         };
 
         using var message = new HttpRequestMessage(HttpMethod.Post, $"{BaseUrl}/v1/responses");

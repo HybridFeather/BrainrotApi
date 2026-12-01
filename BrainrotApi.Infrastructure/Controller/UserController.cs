@@ -9,12 +9,11 @@ namespace BrainrotApi.Infrastructure.Controller;
 /// </summary>
 /// <remarks>
 ///     对应 new-api: router/api-router.go 的 <c>/api/user/*</c> 与 controller/user.go。
-///     控制器名与路由前缀保持一致：UserController ↔ <c>api/user</c>。
+///     <c>/api</c> 前缀由基类 <see cref="ApiControllerBase" /> 统一挂载，
+///     action 上的模板是 <c>infra/user/login</c>，拼起来为 <c>POST /api/infra/user/login</c>。
 ///     这里只做路由与参数传递，不写任何业务逻辑；校验、会话、cookie、响应组装都在 Service 里。
 /// </remarks>
-[ApiController]
-[Route("api/infra/user")]
-public class UserController(AuthSessionService service)
+public class UserController(AuthSessionService service) : ApiControllerBase
 {
     /// <summary>
     ///     密码登录，成功后下发访问令牌与会话 cookie
@@ -22,7 +21,7 @@ public class UserController(AuthSessionService service)
     /// <param name="request">登录请求</param>
     /// <returns>访问令牌、会话信息与当前用户</returns>
     [HttpPost]
-    [Route("login")]
+    [Route("infra/user/login")]
     public async Task<LoginResponse> LoginAsync(LoginRequest request)
         => await service.LoginAsync(request.Username, request.Password);
 }

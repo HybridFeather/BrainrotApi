@@ -18,9 +18,7 @@ namespace BrainrotApi.Gateway.Controller;
 ///         控制器只做路由与参数传递，不写业务逻辑。
 ///     </para>
 /// </remarks>
-[ApiController]
-[Route("v1/chat")]
-public class ChatController(ChatService service)
+public class ChatController(ChatService service) : V1ControllerBase
 {
     /// <summary>
     ///     创建一次对话补全
@@ -33,7 +31,7 @@ public class ChatController(ChatService service)
     ///     它是一边收一边写；非流式分支也要保留原样透传上游字节的能力，同样不能经过输出格式器。
     /// </remarks>
     [HttpPost]
-    [Route("completions")]
+    [Route("chat/completions")]
     public async Task CompletionsAsync(ChatGptRequest request)
     {
         await service.CompletionsAsync(request);

@@ -1,11 +1,11 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using BrainrotApi.Core.Serialization;
 using BrainrotApi.Core.Object.DataTransfer.Chat;
 using BrainrotApi.Core.Object.DataTransfer.Model;
+using BrainrotApi.Core.Response;
+using BrainrotApi.Core.Serialization;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Http.Features;
 
 namespace BrainrotApi.Gateway.Service.Gateway.Upstream;
 
@@ -57,27 +57,16 @@ public abstract class MockUpstreamBase(HttpClient httpClient)
     /// <remarks>
     ///     上游 4xx / 5xx 属于「预期失败」，不改写成网关自己的错误形状：
     ///     调用方拿到的是真实上游语义，状态码也一致。
+    ///     Content-Type 也照抄上游——它不一定是 JSON，猜错会让客户端解析失败。
     /// </remarks>
     protected static async Task RelayFailureAsync(HttpResponse response, HttpResponseMessage upstream,
         CancellationToken cancellationToken)
     {
-        response.StatusCode = (int)upstream.StatusCode;
-        response.ContentType = upstream.Content.Headers.ContentType?.ToString() ?? "application/json; charset=utf-8";
+        var contentType = upstream.Content.Headers.ContentType?.ToString() ?? ClientResponseWriter.JsonContentType;
+        var body = await upstream.Content.ReadAsStringAsync(cancellationToken);
 
-        await response.WriteAsync(await upstream.Content.ReadAsStringAsync(cancellationToken), cancellationToken);
-    }
-
-    /// <summary>
-    ///     关掉输出缓冲并把响应头先推出去
-    /// </summary>
-    /// <param name="response">客户端响应</param>
-    /// <param name="cancellationToken">取消令牌</param>
-    protected static async Task StartStreamAsync(HttpResponse response, CancellationToken cancellationToken)
-    {
-        if (response.HttpContext.Features.Get<IHttpResponseBodyFeature>() is { } bodyFeature)
-            bodyFeature.DisableBuffering();
-
-        await response.StartAsync(cancellationToken);
+        await ClientResponseWriter.WriteBodyAsync(response, (int)upstream.StatusCode, contentType, body,
+            cancellationToken);
     }
 
     /// <summary>

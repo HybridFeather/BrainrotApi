@@ -72,6 +72,43 @@ public record GeminiChatResponse : ChatBase
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     [JsonPropertyName("modelVersion")]
     public string? ModelVersion { get; init; }
+
+    /// <summary>
+    ///     流内错误
+    /// </summary>
+    /// <remarks>
+    ///     非流式失败时上游用 4xx / 5xx，错误体照原样透传，不经过本类型；
+    ///     但流已经建立之后的失败只能塞进流里，形状是顶层一个 <c>error</c> 对象。
+    ///     放在这里是为了让它和正常帧共用一次反序列化，不用先探一遍再解析。
+    /// </remarks>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("error")]
+    public GeminiError? Error { get; init; }
+}
+
+/// <summary>
+///     Gemini 的错误详情
+/// </summary>
+public record GeminiError
+{
+    /// <summary>
+    ///     错误码
+    /// </summary>
+    [JsonPropertyName("code")]
+    public int Code { get; init; }
+
+    /// <summary>
+    ///     面向调用方的说明
+    /// </summary>
+    [JsonPropertyName("message")]
+    public string Message { get; init; } = string.Empty;
+
+    /// <summary>
+    ///     状态名，例如 <c>INTERNAL</c>
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("status")]
+    public string? Status { get; init; }
 }
 
 /// <summary>

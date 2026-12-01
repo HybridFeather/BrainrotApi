@@ -2,7 +2,6 @@ using BrainrotApi.Core.Constant;
 using BrainrotApi.Core.Data.Repository.Gateway;
 using BrainrotApi.Core.Data.Repository.Infra;
 using BrainrotApi.Core.Object.DataTransfer.Chat;
-using BrainrotApi.Core.Object.DataTransfer.Model;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 
@@ -19,10 +18,6 @@ public class TokenAuthFilter(
     /// <summary>
     ///     执行顺序：鉴权必须排在所有授权判定之前
     /// </summary>
-    /// <remarks>
-    ///     与管理面的 <c>AuthenticateFilter</c> 取同一个值，保持两个宿主的概念对齐。
-    ///     后续新增的授权类过滤器应当取更大的值，排在它后面。
-    /// </remarks>
     public int Order => -1000;
 
     /// <summary>
@@ -106,12 +101,6 @@ public class TokenAuthFilter(
     /// <summary>
     ///     从请求里取出凭据，并把各家协议的写法统一成 <c>Authorization</c> 头
     /// </summary>
-    /// <remarks>
-    ///     对应 new-api: middleware/auth.go 的 <c>TokenAuth</c> 前半段。
-    ///     Anthropic 客户端用 <c>x-api-key</c>，Gemini 客户端用 query 的 <c>key</c> 或 <c>x-goog-api-key</c>，
-    ///     OpenAI 客户端用 <c>Authorization</c>。
-    /// </remarks>
-    /// <param name="request">HTTP 请求</param>
     /// <returns>原始凭据，未提供时为空串</returns>
     private static string ExtractCredential(HttpRequest request)
     {
@@ -142,10 +131,6 @@ public class TokenAuthFilter(
     /// <summary>
     ///     规范化令牌文本：去掉 <c>Bearer</c> 前缀、<c>sk-</c> 前缀，并在连字符处截断
     /// </summary>
-    /// <remarks>
-    ///     对应 new-api: middleware/auth.go 的 <c>TokenAuth</c> 中间段。
-    ///     截断是为了兼容客户端在令牌后附加自定义后缀的写法，数据库里存的是第一段。
-    /// </remarks>
     /// <param name="raw">原始凭据</param>
     /// <returns>用于查库的令牌密钥</returns>
     private static string NormalizeKey(string raw)

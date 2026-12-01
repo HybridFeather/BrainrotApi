@@ -7,7 +7,7 @@ namespace BrainrotApi.Gateway.Controller;
 /// <summary>
 ///  /v1 面尚未实现的转发入口
 /// </summary>
-public class NotImplementedController : V1ControllerBase
+public class NotImplementedController : ControllerBase
 {
     #region 模型
 

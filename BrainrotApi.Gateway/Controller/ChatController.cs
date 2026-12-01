@@ -8,7 +8,7 @@ namespace BrainrotApi.Gateway.Controller;
 /// <summary>
 ///     Chat 接口
 /// </summary>
-public class ChatController(ChatService service) : V1ControllerBase
+public class ChatController(ChatService service) : ControllerBase
 {
     /// <summary>
     ///     创建一次对话补全

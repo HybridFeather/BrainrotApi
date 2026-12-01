@@ -5,10 +5,6 @@ namespace BrainrotApi.Core.Object.DataTransfer.Model;
 /// <summary>
 ///     模型列表响应，遵循 OpenAI 原始格式
 /// </summary>
-/// <remarks>
-///     对应 new-api: controller/model.go 的 <c>ListModels</c> 在 OpenAI 协议分支下的输出。
-///     多了一个 <c>success</c> 字段——上游在标准格式之外附加的标记，客户端一般会忽略。
-/// </remarks>
 public record OpenAiModelListResponse
 {
     /// <summary>

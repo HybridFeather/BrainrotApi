@@ -7,6 +7,4 @@ namespace BrainrotApi.Gateway.Controller;
 /// </summary>
 [ApiController]
 [Route("v1")]
-public abstract class V1ControllerBase
-{
-}
+public abstract class ControllerBase;

@@ -9,24 +9,6 @@ namespace BrainrotApi.Gateway.Controller;
 /// <summary>
 ///     /v1 面除对话补全外的全部转发入口
 /// </summary>
-/// <remarks>
-///     对应 new-api: router/relay-router.go 的 <c>relayV1Router</c> 路由组。
-///     完整路径 = 基类 <see cref="V1ControllerBase" /> 的 <c>/v1</c> + 这里 action 上的子路径，
-///     所以每个 action 的模板拼起来就是它的 URL。
-///     <para>
-///         <c>/v1/chat/completions</c> 是当前唯一打通的主链路，单独留在 <see cref="ChatController" />。
-///     </para>
-///     <para>
-///         <c>/v1</c> 面走上游契约：路径与方法照抄 OpenAI / Claude / Gemini，响应**不套**
-///         <c>BaseResponse</c> 外壳，成功与错误的形状都跟上游走。
-///         控制器只做路由与参数传递，业务在 Service。
-///     </para>
-///     <para>
-///         演示阶段数据库未接线，<c>ModelsService</c> 依赖的仓储没有注册，所以模型相关的四个 action
-///         用 <c>[FromServices]</c> 按请求取服务：只有 <c>/v1/models</c> 会失败，
-///         其余端点不被一条未接线的路径拖死。数据库接线后可以把它们并回构造函数。
-///     </para>
-/// </remarks>
 public class RelayController(
     AlphaService alphaService,
     AudioService audioService,

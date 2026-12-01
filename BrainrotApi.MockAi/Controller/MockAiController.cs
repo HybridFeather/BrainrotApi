@@ -8,25 +8,6 @@ namespace BrainrotApi.MockAi.Controller;
 /// <summary>
 ///     模拟上游：四条协议共用一个控制器，路径写在各自的 action 上
 /// </summary>
-/// <remarks>
-///     这个宿主只做一件事：按四家真实 API 的**响应形状**吐同一篇文章，
-///     用来验证网关的协议转换。它不认令牌、不查库、不算计费。
-///     <para>
-///         四条路由各自模仿一家：
-///         <c>/v1/chat/completions</c>（OpenAI 老接口，<c>data: [DONE]</c> 收尾）、
-///         <c>/v1/responses</c>（OpenAI 新接口，带类型的事件）、
-///         <c>/v1/messages</c>（Claude，<c>event:</c> 与 <c>data:</c> 成对）、
-///         <c>/v1beta/models/{model}:streamGenerateContent</c>（Gemini，只有 data 帧、无结束哨兵）。
-///     </para>
-///     <para>
-///         这里不挂控制器基类，也不挂 <c>/v1</c> 前缀：四条路由里有一条在 <c>/v1beta</c>，
-///         前缀统一不了，索性整条路径写在 action 上。
-///     </para>
-///     <para>
-///         私有辅助方法按协议加前缀（<c>OpenAi</c> / <c>Gemini</c> / <c>Claude</c>），
-///         因为四家的错误体形状不同，同名的 <c>WriteJsonErrorAsync</c> 不能共用。
-///     </para>
-/// </remarks>
 [ApiController]
 public class MockAiController(IHttpContextAccessor httpContextAccessor)
 {
@@ -45,18 +26,6 @@ public class MockAiController(IHttpContextAccessor httpContextAccessor)
     /// </summary>
     /// <param name="body">上游格式请求</param>
     /// <returns>响应写完即完成</returns>
-    /// <remarks>
-    ///     每帧一个 <c>chat.completion.chunk</c>，内容在 <c>choices[0].delta</c>，是增量不是累积；
-    ///     流结束发字面量 <c>data: [DONE]</c>（不是 JSON）。
-    ///     <para>
-    ///         <c>usage</c> 默认不发，只有请求带 <c>stream_options.include_usage</c> 时才补一帧——
-    ///         这就是网关必须先替客户端补上这个参数、才能拿到用量结算的原因。
-    ///     </para>
-    ///     <para>
-    ///         <c>fail_after = N</c> 时在输出 N 帧正文之后改写成一帧错误，形状按 OpenAI 的
-    ///         <c>{"error": {...}}</c>，并且**不再发 <c>[DONE]</c>**，模拟真实的中途失败。
-    ///     </para>
-    /// </remarks>
     [HttpPost]
     [Route("v1/chat/completions")]
     public async Task CompletionsAsync([FromBody] ChatGptRequest body)
@@ -138,15 +107,6 @@ public class MockAiController(IHttpContextAccessor httpContextAccessor)
     /// </summary>
     /// <param name="body">上游格式请求</param>
     /// <returns>响应写完即完成</returns>
-    /// <remarks>
-    ///     没有 <c>[DONE]</c> 哨兵，结束靠 <c>response.completed</c> 事件；每帧都带 <c>event:</c> 行。
-    ///     流式事件用匿名对象拼，因为它们不是「响应体」而是协议外壳；
-    ///     非流式的响应体走 <see cref="ChatGptNewResponse" />。
-    ///     <para>
-    ///         <c>fail_after = N</c> 时在输出 N 帧正文之后走 <c>event: error</c>，
-    ///         始终不发 <c>response.completed</c>——客户端据此判断这一轮没有正常结束。
-    ///     </para>
-    /// </remarks>
     [HttpPost]
     [Route("v1/responses")]
     public async Task ResponsesAsync([FromBody] ChatGptNewRequest body)
@@ -274,19 +234,6 @@ public class MockAiController(IHttpContextAccessor httpContextAccessor)
     /// </summary>
     /// <param name="body">上游格式请求</param>
     /// <returns>响应写完即完成</returns>
-    /// <remarks>
-    ///     用量分两半：输入侧在 <c>message_start</c>，输出侧在 <c>message_delta</c>；
-    ///     结束原因叫 <c>stop_reason</c>；中间会插 <c>ping</c> 心跳。
-    ///     <para>
-    ///         <b>鉴权头是强制校验的</b>，缺了按官方给 401 / 400。这是刻意的：
-    ///         mock 若宽容地接受无头请求，网关漏带 <c>anthropic-version</c> 这种错误就永远测不出来。
-    ///     </para>
-    ///     <para>
-    ///         <c>fail_after = N</c> 时在输出 N 帧正文之后报错，走
-    ///         <c>event: error</c> + <c>{"type":"error","error":{...}}</c>，
-    ///         这是 Claude 官方的流内错误形状，与 OpenAI 的 <c>{"error":{...}}</c> 不同。
-    ///     </para>
-    /// </remarks>
     [HttpPost]
     [Route("v1/messages")]
     public async Task MessagesAsync([FromBody] ClaudeChatRequest body)
@@ -396,21 +343,6 @@ public class MockAiController(IHttpContextAccessor httpContextAccessor)
     /// <param name="path">形如 <c>model:streamGenerateContent</c> 的剩余路径</param>
     /// <param name="body">上游格式请求</param>
     /// <returns>响应写完即完成</returns>
-    /// <remarks>
-    ///     方法写在 URL 里；没有 <c>event:</c> 行，也没有结束哨兵；<c>usageMetadata</c> 每帧都发且是累计值。
-    ///     <para>
-    ///         路由用 catch-all 承接，因为 <c>{model}:streamGenerateContent</c> 里的冒号在 ASP.NET Core
-    ///         路由模板里是约束分隔符，按常规写法会被解析成约束。
-    ///     </para>
-    ///     <para>
-    ///         <b><c>alt=sse</c> 是流式的必要条件</b>：真实上游在 <c>streamGenerateContent</c> 不带
-    ///         <c>?alt=sse</c> 时返回的是一个 **JSON 数组** <c>[{...},{...}]</c>，不是 SSE。
-    ///         这里照做——否则网关漏带这个参数时 mock 依然吐 SSE，问题会一路带到生产。
-    ///     </para>
-    ///     <para>
-    ///         <c>fail_after = N</c> 时在输出 N 帧之后报错，形状是 <c>{"error":{"code":500,...,"status":"INTERNAL"}}</c>。
-    ///     </para>
-    /// </remarks>
     [HttpPost]
     [Route("v1beta/models/{*path}")]
     public async Task GenerateAsync(string path, [FromBody] GeminiChatRequest body)
@@ -497,10 +429,6 @@ public class MockAiController(IHttpContextAccessor httpContextAccessor)
     /// <param name="http">当前请求</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>通过返回 true；不通过时已经写好错误响应</returns>
-    /// <remarks>
-    ///     形状按官方：缺 <c>x-api-key</c> 是 401 <c>authentication_error</c>，
-    ///     缺 <c>anthropic-version</c> 是 400 <c>invalid_request_error</c>。
-    /// </remarks>
     private static async Task<bool> PassesAuthAsync(HttpContext http, CancellationToken cancellationToken)
     {
         if (string.IsNullOrEmpty(http.Request.Headers["x-api-key"]))
@@ -546,9 +474,6 @@ public class MockAiController(IHttpContextAccessor httpContextAccessor)
     /// </summary>
     /// <param name="response">响应对象</param>
     /// <param name="cancellationToken">取消令牌</param>
-    /// <remarks>
-    ///     <c>/v1/chat/completions</c> 与 <c>/v1/responses</c> 的错误体形状相同，共用这一个。
-    /// </remarks>
     private static Task WriteOpenAiJsonErrorAsync(HttpResponse response, CancellationToken cancellationToken)
     {
         var body = new
@@ -570,10 +495,6 @@ public class MockAiController(IHttpContextAccessor httpContextAccessor)
     /// </summary>
     /// <param name="response">响应对象</param>
     /// <param name="cancellationToken">取消令牌</param>
-    /// <remarks>
-    ///     流已经开始，状态码改不了，只能往流里补一帧错误；且不能再发 <c>[DONE]</c>，
-    ///     否则客户端会把它当成正常收尾。
-    /// </remarks>
     private static Task WriteOpenAiStreamErrorAsync(HttpResponse response, CancellationToken cancellationToken)
     {
         var body = new
@@ -652,11 +573,6 @@ public class MockAiController(IHttpContextAccessor httpContextAccessor)
     /// <param name="completionTokens">输出用量</param>
     /// <param name="failAfter">失败注入点</param>
     /// <param name="cancellationToken">取消令牌</param>
-    /// <remarks>
-    ///     官方在非 SSE 模式下把所有分片攒成一个数组一起返回，所以它可以带 <c>Content-Length</c>，
-    ///     也**不会**边生成边到达。网关若把这当成流来解析，会拿到以 <c>[</c> 开头的内容而失败——
-    ///     这正是这个分支存在的意义。
-    /// </remarks>
     private static async Task GeminiBufferedStreamAsync(HttpResponse response, string model, int promptTokens,
         int completionTokens, int? failAfter, CancellationToken cancellationToken)
     {
@@ -703,10 +619,6 @@ public class MockAiController(IHttpContextAccessor httpContextAccessor)
     /// <param name="promptTokens">输入用量</param>
     /// <param name="completionTokens">当前累计输出用量</param>
     /// <returns>该帧</returns>
-    /// <remarks>
-    ///     末帧的 <c>content</c> 整个省略而不是给空的 <c>parts</c>——官方在只带结束原因的帧上就是这样，
-    ///     网关必须能处理「这个字段不存在」。
-    /// </remarks>
     private static GeminiChatResponse GeminiFrame(string model, string? text, string? finishReason, int promptTokens,
         int completionTokens)
     {
@@ -757,9 +669,6 @@ public class MockAiController(IHttpContextAccessor httpContextAccessor)
     /// </summary>
     /// <param name="response">响应对象</param>
     /// <param name="cancellationToken">取消令牌</param>
-    /// <remarks>
-    ///     流已经开始，状态码早发出去了，只能往流里补一帧错误——这正是网关最需要处理的场景。
-    /// </remarks>
     private static Task WriteGeminiStreamErrorAsync(HttpResponse response, CancellationToken cancellationToken)
     {
         var body = new

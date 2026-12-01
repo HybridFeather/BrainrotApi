@@ -88,26 +88,13 @@ public class Program
         // 与管理面的 UserContext 是两套：这里认 API 令牌，那边认登录会话。
         services.AddScoped<GatewayContext>();
 
-        // 转发服务按请求存活：后续要持有请求级的上下文（渠道、用量、日志标识）
-        services.AddScoped<AlphaService>();
-        services.AddScoped<AudioService>();
+        // 转发服务按请求存活：后续要持有请求级的上下文（渠道、用量、日志标识）。
+        // 只有已经实现的端点才在这里登记；未实现的端点由 NotImplementedController 直接抛异常，
+        // 不经过任何 Service。
         services.AddScoped<ChatService>();
-        services.AddScoped<CompletionsService>();
-        services.AddScoped<EditsService>();
-        services.AddScoped<EmbeddingsService>();
-        services.AddScoped<EnginesService>();
-        services.AddScoped<FilesService>();
-        services.AddScoped<FineTunesService>();
-        services.AddScoped<ImagesService>();
-        services.AddScoped<MessagesService>();
         // 暂时注释：ModelsService 依赖 AbilityRepository 与 OptionService，两者随数据库一起摘掉了。
         // 演示阶段不碰 /v1/models，恢复数据库接线后再打开。
         // services.AddScoped<ModelsService>();
-        services.AddScoped<ModerationsService>();
-        services.AddScoped<RealtimeService>();
-        services.AddScoped<RerankService>();
-        services.AddScoped<ResponsesService>();
-        services.AddScoped<ToolsService>();
     }
 
     /// <summary>

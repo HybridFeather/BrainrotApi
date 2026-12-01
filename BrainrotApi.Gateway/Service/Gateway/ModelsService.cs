@@ -60,31 +60,4 @@ public class ModelsService(
             Data = modelNames.Select(name => new OpenAiModel { Id = name }).ToList()
         };
     }
-
-    /// <summary>
-    ///     查询单个模型
-    /// </summary>
-    /// <param name="model">模型名</param>
-    /// <returns>模型信息</returns>
-    /// <exception cref="NotSupportedException">尚未实现</exception>
-    public Task<OpenAiModel> ModelAsync(string model)
-        => throw new NotSupportedException("查询单个模型尚未实现。");
-
-    /// <summary>
-    ///     Gemini 风格的模型转发入口
-    /// </summary>
-    /// <param name="request">上游格式请求体</param>
-    /// <returns>上游格式响应</returns>
-    /// <exception cref="NotSupportedException">尚未实现</exception>
-    public Task<JsonNode> RelayAsync(JsonNode request)
-        => throw new NotSupportedException("Gemini 风格的模型转发尚未实现。");
-
-    /// <summary>
-    ///     删除模型
-    /// </summary>
-    /// <param name="model">模型名</param>
-    /// <returns>上游格式响应</returns>
-    /// <exception cref="NotSupportedException">上游明确未实现</exception>
-    public Task<JsonNode> DeleteModelAsync(string model)
-        => throw new NotSupportedException("删除模型上游未实现。");
 }

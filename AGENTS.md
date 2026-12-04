@@ -119,10 +119,11 @@ BrainrotApi.Infrastructure/Service/
 **管理面 `/api/*`（`Infrastructure` 宿主，本项目定义）**
 
 - 全部使用 `POST`，动作用路径段表达，不引入另一套 REST 风格：`add` / `modify` / `delete` / `info` / `list`，以及 `test`、`sync`、`export` 等领域动词。
-- 控制器直接返回业务对象，由 `CustomResultFilter` 统一包装为 `BaseResponse<T>{ success, message, data }`，字段名与 new-api 的响应体一致。**不要手动重复包装**，也不要在控制器里自己拼 `success`/`message`。
-- 异常由 `CustomExceptionFilter` 统一兜底，返回 `success = false`，`message` 为 `Error: {原因}`。修改错误处理时同时核对业务结果与 HTTP 状态码，不擅自改变调用方已经依赖的行为。
+- 控制器直接返回业务对象，由 `CustomResultFilter` 统一包装为 `BaseResponse<T>{ code, message, data }`。**不要手动重复包装**，也不要在控制器里自己拼 `code`/`message`。
+- **响应成败由 `code` 表达：`0` 成功，非 `0` 失败**，失败码取与失败原因对应的 HTTP 状态码（400 参数不合法、500 服务端异常）。这是对 new-api 的刻意偏离——上游用 `success` 布尔，本项目换成数字码，前端按码分支。
+- 异常由 `CustomExceptionFilter` 统一兜底，返回 `code = 500`，`message` 为 `Error: {原因}`。修改错误处理时同时核对业务结果与 HTTP 状态码，不擅自改变调用方已经依赖的行为。
 - 请求参数校验用 `System.ComponentModel.DataAnnotations` 的特性（`[Required]`、`[StringLength]`、`[Range]`）写在请求对象上，`ErrorMessage` 用中文。
-- **模型校验失败不是异常，不会进 `CustomExceptionFilter`**。它由 `Filter/ModelStateResponseFactory` 接管（挂在 `ApiBehaviorOptions.InvalidModelStateResponseFactory` 上），返回 HTTP 400 + `BaseResponse{ success = false, message = "错误1；错误2" }`。新增校验不要去异常过滤器里找。
+- **模型校验失败不是异常，不会进 `CustomExceptionFilter`**。它由 `Filter/ModelStateResponseFactory` 接管（挂在 `ApiBehaviorOptions.InvalidModelStateResponseFactory` 上），返回 HTTP 400 + `BaseResponse{ code = 400, message = "错误1；错误2" }`。新增校验不要去异常过滤器里找。
 - 该校验工厂是**实例服务**而非静态方法，从 DI 取实例。后续要做多语言时，在它的构造函数里加 `IStringLocalizer` 即可，调用方不用动。
 - `CustomResultFilter` 只包装成功响应：已经封装过的值和非 200 状态码原样放行，避免把 401 / 403 / 400 伪装成 200 成功。
 - 请求与响应对象放在 `Infrastructure/Object/DataTransfer/<域>/`，按模块聚合成一个文件；命名 `<动词><名词>Request` / `<名词>Response`，不带 `Dto` 后缀。展示模型放 `Object/View/`。

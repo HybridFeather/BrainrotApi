@@ -21,8 +21,8 @@ public class DefaultExceptionFilter(ILogger<DefaultExceptionFilter> logger) : IA
 
         var response = new BaseResponse<object>
         {
-            // 未处理异常一律按服务端故障上报，前端不据此判定登录态
-            Code = (int)HttpStatusCode.InternalServerError,
+            // 未处理异常先统一给 1，错误码细分以后再定
+            Code = 1,
             Message = $"Error: {context.Exception.Message}"
         };
 

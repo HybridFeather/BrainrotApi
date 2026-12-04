@@ -12,7 +12,7 @@ namespace BrainrotApi.Core.Filter;
 public class DefaultExceptionFilter(ILogger<DefaultExceptionFilter> logger) : IAsyncExceptionFilter
 {
     /// <summary>
-    /// 捕获异常并输出统一结构，HTTP 状态码保持 200，业务结果由 success 表达
+    /// 捕获异常并输出统一结构，HTTP 状态码保持 200，业务结果由 code 表达
     /// </summary>
     /// <param name="context">异常上下文</param>
     public Task OnExceptionAsync(ExceptionContext context)
@@ -21,7 +21,8 @@ public class DefaultExceptionFilter(ILogger<DefaultExceptionFilter> logger) : IA
 
         var response = new BaseResponse<object>
         {
-            Success = false,
+            // 未处理异常一律按服务端故障上报，前端不据此判定登录态
+            Code = (int)HttpStatusCode.InternalServerError,
             Message = $"Error: {context.Exception.Message}"
         };
 

@@ -24,7 +24,8 @@ public class DefaultResultFilter(ILogger<DefaultResultFilter> logger) : IAsyncRe
                 logger.LogDebug("包装响应：{Path}", context.HttpContext.Request.Path);
                 objectResult.Value = new BaseResponse<object>
                 {
-                    Success = true,
+                    // 0 表示业务成功，失败码由异常过滤器与参数校验工厂给出
+                    Code = 0,
                     Data = objectResult.Value
                 };
                 break;
@@ -34,7 +35,7 @@ public class DefaultResultFilter(ILogger<DefaultResultFilter> logger) : IAsyncRe
                 // 无返回值的 Action，只回状态与业务结果
                 context.Result = new ObjectResult(new BaseResponse<object>
                 {
-                    Success = true
+                    Code = 0
                 })
                 {
                     StatusCode = StatusCodes.Status200OK

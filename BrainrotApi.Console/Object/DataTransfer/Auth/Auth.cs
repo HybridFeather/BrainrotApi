@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 
-namespace BrainrotApi.Console.Object.DataTransfer.Auth;
+namespace BrainrotApi.Console.Object.DataTransfer;
 
 /// <summary>
 /// 登录请求
@@ -58,6 +58,63 @@ public record LoginResponse
     /// </summary>
     [JsonPropertyName("user")]
     public UserResponse User { get; init; } = new();
+
+    /// <summary>
+    /// 是否还需要再验一次两步验证码；为 true 时这次不发会话
+    /// </summary>
+    [JsonPropertyName("requires_2fa")]
+    public bool Requires2Fa { get; init; }
+
+    /// <summary>
+    /// 登录流程令牌，验两步验证码时原样带回
+    /// </summary>
+    [JsonPropertyName("flow_token")]
+    public string FlowToken { get; init; } = string.Empty;
+
+    /// <summary>
+    /// 登录流程过期时间，Unix 秒
+    /// </summary>
+    [JsonPropertyName("flow_expires_at")]
+    public long FlowExpiresAt { get; init; }
+}
+
+/// <summary>
+/// 两步验证码提交
+/// </summary>
+public record TwoFactorVerifyRequest
+{
+    /// <summary>
+    /// 登录时拿到的流程令牌
+    /// </summary>
+    [Required(ErrorMessage = "登录流程令牌不能为空")]
+    [JsonPropertyName("flow_token")]
+    public string FlowToken { get; init; } = string.Empty;
+
+    /// <summary>
+    /// 用户输入的 6 位验证码
+    /// </summary>
+    [Required(ErrorMessage = "验证码不能为空")]
+    [StringLength(6, MinimumLength = 6, ErrorMessage = "验证码必须是 6 位")]
+    [JsonPropertyName("code")]
+    public string Code { get; init; } = string.Empty;
+}
+
+/// <summary>
+/// 退出登录的响应
+/// </summary>
+public record LogoutResponse
+{
+    /// <summary>
+    /// 被吊销的会话标识，没有可吊销的会话时为空串
+    /// </summary>
+    [JsonPropertyName("revoked_sid")]
+    public string RevokedSid { get; init; } = string.Empty;
+
+    /// <summary>
+    /// 是否已清空刷新令牌 cookie
+    /// </summary>
+    [JsonPropertyName("cookie_cleared")]
+    public bool CookieCleared { get; init; }
 }
 
 /// <summary>

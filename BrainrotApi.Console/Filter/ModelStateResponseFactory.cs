@@ -33,7 +33,8 @@ public class ModelStateResponseFactory(ILogger<ModelStateResponseFactory> logger
 
         return new ObjectResult(new BaseResponse<object>
         {
-            Success = false,
+            // 与 HTTP 400 一致：参数不合法属于调用方错误
+            Code = StatusCodes.Status400BadRequest,
             Message = messages.Length > 0 ? string.Join("；", messages) : "请求参数不合法。"
         })
         {

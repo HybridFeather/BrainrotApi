@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using BrainrotApi.Core.Object.Business;
+using BrainrotApi.Core.Setting;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
@@ -50,11 +51,11 @@ public class JwtService(IOptions<AuthOptions> authOptions, IOptions<JwtOptions> 
     }
 
     /// <summary>
-    /// 解析管理面访问令牌
+    /// 解析访问令牌
     /// </summary>
     /// <param name="raw">Authorization 头中的原始值</param>
     /// <returns>身份、是否本系统的令牌、错误原因；不是本系统的令牌时三项全空</returns>
-    public (AuthIdentity? Identity, bool Internal, string? Error) ParseDashboardAccessToken(string raw)
+    public (AuthIdentity? Identity, bool Internal, string? Error) ParseAccessToken(string raw)
     {
         if (string.IsNullOrWhiteSpace(raw)) return (null, false, null);
 

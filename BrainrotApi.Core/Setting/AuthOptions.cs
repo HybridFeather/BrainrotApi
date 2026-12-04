@@ -1,4 +1,4 @@
-namespace BrainrotApi.Core.Object.Business;
+namespace BrainrotApi.Core.Setting;
 
 /// <summary>
 /// 配置文件中的 Auth 节点

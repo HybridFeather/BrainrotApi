@@ -19,9 +19,9 @@ public class AccessTokenAuditFilter(
     : IAsyncAuthorizationFilter, IAsyncAlwaysRunResultFilter
 {
     /// <summary>
-    /// 审计草稿在请求内的存放键
+    /// 令牌查询结果在请求内的存放键，鉴权过滤器也读这里，省一次重复查库
     /// </summary>
-    private const string DraftKey = "AccessTokenAuditDraft";
+    public const string LookupKey = "AccessTokenLookup";
 
     /// <summary>
     /// 审计分类，与 new-api 的 access_token 分类一致
@@ -29,7 +29,7 @@ public class AccessTokenAuditFilter(
     private const string Category = "access_token";
 
     /// <summary>
-    /// 鉴权阶段：认出 PAT 就把审计草稿挂到请求上
+    /// 鉴权阶段：认出 PAT 就把查询结果挂到请求上，供审计和鉴权复用
     /// </summary>
     /// <param name="context">授权上下文</param>
     public async Task OnAuthorizationAsync(AuthorizationFilterContext context)
@@ -52,10 +52,8 @@ public class AccessTokenAuditFilter(
             return;
         }
 
-        // 查不到用户就无从归属，不记；过期令牌仍要归属到主人，好让人看到"有人拿过期令牌试过"
-        if (lookup.User is null) return;
-
-        http.Items[DraftKey] = new AuditDraft(lookup);
+        // 查不到用户的也要留着，鉴权过滤器直接复用这个结果，不再重复查库
+        http.Items[LookupKey] = lookup;
     }
 
     /// <summary>
@@ -68,11 +66,12 @@ public class AccessTokenAuditFilter(
         await next();
 
         var http = context.HttpContext;
-        if (http.Items[DraftKey] is not AuditDraft draft) return;
+        // 查不到归属就不记；过期令牌仍归属到主人，好让人看到"有人拿过期令牌试过"
+        if (http.Items[LookupKey] is not AccessTokenLookup lookup || lookup.User is null) return;
 
         var route = context.ActionDescriptor.AttributeRouteInfo?.Template ?? http.Request.Path.ToString();
         var status = http.Response.StatusCode;
-        var entry = BuildEntry(http, draft, route, status);
+        var entry = BuildEntry(http, lookup, route, status);
 
         try
         {
@@ -89,17 +88,17 @@ public class AccessTokenAuditFilter(
     /// 组装审计行
     /// </summary>
     /// <param name="http">当前请求</param>
-    /// <param name="draft">鉴权阶段留下的草稿</param>
+    /// <param name="lookup">令牌查询结果</param>
     /// <param name="route">命中的路由模板</param>
     /// <param name="status">响应状态码</param>
-    private AuditLogEntity BuildEntry(HttpContext http, AuditDraft draft, string route, int status)
+    private AuditLogEntity BuildEntry(HttpContext http, AccessTokenLookup lookup, string route, int status)
     {
         var other = new JsonObject();
-        if (draft.Lookup.Error.Length > 0)
+        if (lookup.Error.Length > 0)
         {
             other["op"] = new JsonObject
             {
-                ["params"] = new JsonObject { ["failure_reason"] = draft.Lookup.Error }
+                ["params"] = new JsonObject { ["failure_reason"] = lookup.Error }
             };
         }
 
@@ -108,12 +107,12 @@ public class AccessTokenAuditFilter(
         return new AuditLogEntity
         {
             EventId = Guid.NewGuid().ToString("N"),
-            UserId = draft.Lookup.User!.Id,
-            Username = draft.Lookup.User!.Username,
-            ActorRole = draft.Lookup.User!.RoleId,
+            UserId = lookup.User!.Id,
+            Username = lookup.User!.Username,
+            ActorRole = lookup.User!.RoleId,
             CreatedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
             Category = Category,
-            TokenRef = draft.Lookup.Fingerprint,
+            TokenRef = lookup.Fingerprint,
             AuthMethod = "access_token",
             Ip = http.Connection.RemoteIpAddress?.ToString() ?? string.Empty,
             UserAgent = http.Request.Headers.UserAgent.ToString(),
@@ -152,10 +151,4 @@ public class AccessTokenAuditFilter(
         // 只看结构能否解析：能解析的就是 JWT 会话令牌，PAT 是随机串，解析不了
         return new JwtSecurityTokenHandler().CanReadToken(raw);
     }
-
-    /// <summary>
-    /// 鉴权阶段留下的审计草稿
-    /// </summary>
-    /// <param name="Lookup">访问令牌查询结果</param>
-    private sealed record AuditDraft(AccessTokenLookup Lookup);
 }

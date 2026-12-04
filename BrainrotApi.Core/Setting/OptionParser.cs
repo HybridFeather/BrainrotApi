@@ -30,7 +30,7 @@ public static class OptionParser
         var groupRatio = ParseDoubleMap(rows, "GroupRatio");
 
         // 分组倍率至少要有 default，否则每个请求都会走「分组不存在」分支
-        if (!groupRatio.ContainsKey("default")) groupRatio["default"] = 1;
+        groupRatio.TryAdd("default", 1);
 
         var ratio = new RatioOptions
         {

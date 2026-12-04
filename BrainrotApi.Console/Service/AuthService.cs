@@ -8,6 +8,7 @@ using BrainrotApi.Core.Data.Entity.Infra;
 using BrainrotApi.Core.Data.Repository.Infra;
 using BrainrotApi.Core.Object.Business;
 using BrainrotApi.Core.Security;
+using BrainrotApi.Core.Setting;
 using Microsoft.Extensions.Options;
 
 namespace BrainrotApi.Console.Service;

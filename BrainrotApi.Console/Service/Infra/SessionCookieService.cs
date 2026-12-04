@@ -1,5 +1,6 @@
 using BrainrotApi.Core.Object.Business;
 using BrainrotApi.Core.Security;
+using BrainrotApi.Core.Setting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
 

@@ -1,0 +1,7 @@
+﻿services:
+  brainrotapi.admin:
+    image: brainrotapi.admin
+    build:
+      context: .
+      dockerfile: BrainrotApi.Admin/Dockerfile
+

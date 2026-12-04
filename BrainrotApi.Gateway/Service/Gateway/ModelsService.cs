@@ -9,17 +9,8 @@ using Microsoft.Extensions.Logging;
 namespace BrainrotApi.Gateway.Service.Gateway;
 
 /// <summary>
-///     /v1/models 的查询服务
+/// /v1/models 的查询服务
 /// </summary>
-/// <remarks>
-///     对应 new-api: controller/model.go 的 <c>ListModels</c> 与 <c>RetrieveModel</c>。
-///     核心是一条 SQL 加一道过滤：按当前分组取出启用渠道提供的去重模型名，
-///     再按是否配置了计费价格筛掉一批。
-///     <para>
-///         尚未实现：令牌的模型白名单（依赖令牌 <c>model_limits</c> 解析）、
-///         按渠道类型推导 <c>owned_by</c>、Anthropic 与 Gemini 两种响应格式。
-///     </para>
-/// </remarks>
 public class ModelsService(
     AbilityRepository abilityRepository,
     OptionService optionService,
@@ -27,7 +18,7 @@ public class ModelsService(
     ILogger<ModelsService> logger)
 {
     /// <summary>
-    ///     列出当前令牌可用的模型
+    /// 列出当前令牌可用的模型
     /// </summary>
     /// <returns>OpenAI 格式的模型列表</returns>
     public async Task<OpenAiModelListResponse> ModelsAsync()

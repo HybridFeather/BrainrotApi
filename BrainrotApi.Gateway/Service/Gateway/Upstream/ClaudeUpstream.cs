@@ -7,30 +7,17 @@ using Microsoft.AspNetCore.Http;
 namespace BrainrotApi.Gateway.Service.Gateway.Upstream;
 
 /// <summary>
-///     Claude Messages 适配器：<c>POST /v1/messages</c>
+/// Claude Messages 适配器：<c>POST /v1/messages</c>
 /// </summary>
-/// <remarks>
-///     转换要点，四处都与 OpenAI 不同：
-///     <list type="bullet">
-///         <item>每个事件都有名字，名字只在 <c>event:</c> 行里，JSON 里的 <c>type</c> 是冗余的；</item>
-///         <item>正文在 <c>content_block_delta</c> 的 <c>delta.text</c>；</item>
-///         <item>用量分成两半：输入侧在 <c>message_start</c>，输出侧在 <c>message_delta</c>；</item>
-///         <item>结束原因叫 <c>stop_reason</c>，取值 <c>end_turn</c>，要映射成 OpenAI 的 <c>stop</c>。</item>
-///     </list>
-///     <para>
-///         上游响应用 <see cref="ClaudeChatResponse" /> 与 <see cref="ClaudeStreamEvent" /> 强类型承接，
-///         字段名拼错在编译期就会暴露；跨格式转换本来就要重建，解析时丢掉的未知字段不算额外损失。
-///     </para>
-/// </remarks>
 public class ClaudeUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient), IUpstream
 {
     /// <summary>
-    ///     上游名称
+    /// 上游名称
     /// </summary>
     public string Name => "claude";
 
     /// <summary>
-    ///     转发到 Messages 接口，并把具名事件翻译成 OpenAI chat 格式
+    /// 转发到 Messages 接口，并把具名事件翻译成 OpenAI chat 格式
     /// </summary>
     /// <param name="request">客户端请求</param>
     /// <param name="response">客户端响应</param>
@@ -89,7 +76,7 @@ public class ClaudeUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient
     }
 
     /// <summary>
-    ///     逐事件转发流式响应
+    /// 逐事件转发流式响应
     /// </summary>
     /// <param name="response">客户端响应</param>
     /// <param name="stream">上游响应体流</param>
@@ -160,13 +147,10 @@ public class ClaudeUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient
     }
 
     /// <summary>
-    ///     把一帧解析成具体事件
+    /// 把一帧解析成具体事件
     /// </summary>
     /// <param name="data">帧内容</param>
     /// <returns>不认识的事件或非 JSON 帧返回 null</returns>
-    /// <remarks>
-    ///     跳过而不是抛：上游新增事件类型、或者中间件插入的私有帧，都不该让整条流断掉。
-    /// </remarks>
     private static ClaudeStreamEvent? TryParse(string data)
     {
         try
@@ -180,7 +164,7 @@ public class ClaudeUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient
     }
 
     /// <summary>
-    ///     把 Claude 的结束原因映射成 OpenAI 的取值
+    /// 把 Claude 的结束原因映射成 OpenAI 的取值
     /// </summary>
     /// <param name="stopReason">上游取值</param>
     /// <returns>OpenAI 的 <c>finish_reason</c></returns>
@@ -196,7 +180,7 @@ public class ClaudeUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient
     };
 
     /// <summary>
-    ///     把非流式响应转成 OpenAI 形状
+    /// 把非流式响应转成 OpenAI 形状
     /// </summary>
     /// <param name="upstream">上游响应</param>
     /// <param name="model">对外声称的模型名</param>

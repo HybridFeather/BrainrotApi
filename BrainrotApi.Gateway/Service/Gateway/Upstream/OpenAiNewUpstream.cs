@@ -6,26 +6,17 @@ using Microsoft.AspNetCore.Http;
 namespace BrainrotApi.Gateway.Service.Gateway.Upstream;
 
 /// <summary>
-///     OpenAI 新接口适配器：<c>POST /v1/responses</c>
+/// OpenAI 新接口适配器：<c>POST /v1/responses</c>
 /// </summary>
-/// <remarks>
-///     转换要点：
-///     <list type="bullet">
-///         <item>没有 <c>[DONE]</c> 哨兵，靠 <c>response.completed</c> 事件判断结束；</item>
-///         <item>正文在 <c>response.output_text.delta</c> 事件的 <c>delta</c> 字段；</item>
-///         <item>用量字段是 <c>input_tokens</c> / <c>output_tokens</c> / <c>total_tokens</c>；</item>
-///         <item>非流式时正文埋在 <c>output[0].content[0].text</c>，不是顶层的单个字符串。</item>
-///     </list>
-/// </remarks>
 public class OpenAiNewUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient), IUpstream
 {
     /// <summary>
-    ///     上游名称
+    /// 上游名称
     /// </summary>
     public string Name => "openai-new";
 
     /// <summary>
-    ///     转发到新接口，并把事件流翻译成 OpenAI chat 格式
+    /// 转发到新接口，并把事件流翻译成 OpenAI chat 格式
     /// </summary>
     /// <param name="request">客户端请求</param>
     /// <param name="response">客户端响应</param>
@@ -104,7 +95,7 @@ public class OpenAiNewUpstream(HttpClient httpClient) : MockUpstreamBase(httpCli
     }
 
     /// <summary>
-    ///     从非流式响应里取正文与用量
+    /// 从非流式响应里取正文与用量
     /// </summary>
     /// <param name="node">上游响应</param>
     /// <param name="model">对外声称的模型名</param>
@@ -132,7 +123,7 @@ public class OpenAiNewUpstream(HttpClient httpClient) : MockUpstreamBase(httpCli
     }
 
     /// <summary>
-    ///     从 <c>response</c> 节点里取用量
+    /// 从 <c>response</c> 节点里取用量
     /// </summary>
     /// <param name="node">响应节点，非流式时是顶层，流式时是 <c>response.completed.response</c></param>
     /// <returns>用量；缺失时返回 null</returns>

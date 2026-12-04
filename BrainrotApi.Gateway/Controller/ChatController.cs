@@ -6,12 +6,12 @@ using Microsoft.AspNetCore.Mvc;
 namespace BrainrotApi.Gateway.Controller;
 
 /// <summary>
-///     Chat 接口
+/// Chat 接口
 /// </summary>
 public class ChatController(ChatService service) : ControllerBase
 {
     /// <summary>
-    ///     创建一次对话补全
+    /// 创建一次对话补全
     /// </summary>
     /// <param name="request">OpenAI 格式请求</param>
     /// <returns>响应写完即完成</returns>

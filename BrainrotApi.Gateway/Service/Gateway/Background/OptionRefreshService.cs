@@ -6,23 +6,15 @@ using Microsoft.Extensions.Options;
 namespace BrainrotApi.Gateway.Service.Gateway.Background;
 
 /// <summary>
-///     设置的定时重读
+/// 设置的定时重读
 /// </summary>
-/// <remarks>
-///     启动那一次加载由 <c>Program</c> 触发，失败会直接拒绝启动；这里只负责运行期的后续刷新，
-///     失败时保留旧快照并报警，不能让一次坏配置把整个网关拖垮。
-///     <para>
-///         对应 new-api 的行为：它靠进程内 map 加热更新接口，多节点之间没有广播，
-///         各节点感知变更的时间取决于各自的刷新节奏。我们暂时用轮询对齐这一点。
-///     </para>
-/// </remarks>
 public class OptionRefreshService(
     OptionService optionService,
     IOptions<SettingRefreshOptions> refreshOptions,
     ILogger<OptionRefreshService> logger) : BackgroundService
 {
     /// <summary>
-    ///     按配置的间隔循环重载设置，直到宿主停止
+    /// 按配置的间隔循环重载设置，直到宿主停止
     /// </summary>
     /// <param name="stoppingToken">宿主停止信号</param>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)

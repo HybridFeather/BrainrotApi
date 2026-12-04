@@ -5,15 +5,12 @@ using SqlSugar;
 namespace BrainrotApi.Core.Data.Repository.Infra;
 
 /// <summary>
-///     登录会话的读写
+/// 登录会话的读写
 /// </summary>
-/// <remarks>
-///     对应 new-api: model/user_session.go。暂未实现缓存层，每次都走数据库。
-/// </remarks>
 public class UserSessionRepository(SqlSugarClient db)
 {
     /// <summary>
-    ///     按会话标识查询
+    /// 按会话标识查询
     /// </summary>
     /// <param name="sid">会话标识</param>
     /// <returns>不存在时返回 null</returns>
@@ -25,7 +22,7 @@ public class UserSessionRepository(SqlSugarClient db)
     }
 
     /// <summary>
-    ///     新建会话
+    /// 新建会话
     /// </summary>
     /// <param name="session">会话实体</param>
     /// <returns>插入行数为 1 时返回 true</returns>
@@ -35,7 +32,7 @@ public class UserSessionRepository(SqlSugarClient db)
     }
 
     /// <summary>
-    ///     统计用户当前有效的会话数
+    /// 统计用户当前有效的会话数
     /// </summary>
     /// <param name="userId">用户 id</param>
     /// <param name="now">当前 Unix 秒</param>
@@ -51,7 +48,7 @@ public class UserSessionRepository(SqlSugarClient db)
     }
 
     /// <summary>
-    ///     统计用户在给定时间点之后创建的会话数，用于限制签发频率
+    /// 统计用户在给定时间点之后创建的会话数，用于限制签发频率
     /// </summary>
     /// <param name="userId">用户 id</param>
     /// <param name="createdAfter">起始 Unix 秒</param>
@@ -64,7 +61,7 @@ public class UserSessionRepository(SqlSugarClient db)
     }
 
     /// <summary>
-    ///     吊销用户的全部会话
+    /// 吊销用户的全部会话
     /// </summary>
     /// <param name="userId">用户 id</param>
     /// <param name="reason">吊销原因，写入审计字段</param>
@@ -83,7 +80,7 @@ public class UserSessionRepository(SqlSugarClient db)
             .ExecuteCommandAsync();
     }
     /// <summary>
-    ///     统计指定时间之后创建的会话数，不区分用户，供签发频率告警使用
+    /// 统计指定时间之后创建的会话数，不区分用户，供签发频率告警使用
     /// </summary>
     /// <param name="createdAfter">起始 Unix 秒</param>
     /// <returns>会话数量</returns>
@@ -95,7 +92,7 @@ public class UserSessionRepository(SqlSugarClient db)
     }
 
     /// <summary>
-    ///     扫描可清理的过期会话，一次最多取 <paramref name="limit" /> 条
+    /// 扫描可清理的过期会话，一次最多取 <paramref name="limit" /> 条
     /// </summary>
     /// <param name="expiredBefore">过期时间早于该值</param>
     /// <param name="issuanceCutoff">创建时间不晚于该值，避免删掉刚签发就过期的会话</param>
@@ -116,7 +113,7 @@ public class UserSessionRepository(SqlSugarClient db)
     }
 
     /// <summary>
-    ///     按标识批量删除过期会话，条件与扫描一致，避免误删并发中被刷新的行
+    /// 按标识批量删除过期会话，条件与扫描一致，避免误删并发中被刷新的行
     /// </summary>
     /// <param name="sids">会话标识列表</param>
     /// <param name="expiredBefore">过期时间早于该值</param>
@@ -135,7 +132,7 @@ public class UserSessionRepository(SqlSugarClient db)
     }
 
     /// <summary>
-    ///     扫描超过保留窗口的已吊销会话
+    /// 扫描超过保留窗口的已吊销会话
     /// </summary>
     /// <param name="revokedBefore">吊销时间早于该值</param>
     /// <param name="issuanceCutoff">创建时间不晚于该值</param>
@@ -157,7 +154,7 @@ public class UserSessionRepository(SqlSugarClient db)
     }
 
     /// <summary>
-    ///     按标识批量删除已吊销会话
+    /// 按标识批量删除已吊销会话
     /// </summary>
     /// <param name="sids">会话标识列表</param>
     /// <param name="revokedBefore">吊销时间早于该值</param>

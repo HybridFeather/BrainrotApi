@@ -7,26 +7,17 @@ using Microsoft.AspNetCore.Http;
 namespace BrainrotApi.Gateway.Service.Gateway.Upstream;
 
 /// <summary>
-///     OpenAI 老接口适配器：<c>POST /v1/chat/completions</c>
+/// OpenAI 老接口适配器：<c>POST /v1/chat/completions</c>
 /// </summary>
-/// <remarks>
-///     这是唯一一条**不做格式转换**的链路：客户端与上游形状相同，所以响应字节原样透传。
-///     与其余三条形成对照——只有需要改形状时才解析，能不透传就不解析。
-///     <para>
-///         请求侧仍要动一处：上游默认不在流里给 <c>usage</c>，结算需要它，
-///         所以替客户端补上 <c>stream_options.include_usage = true</c>。
-///         改的是请求，响应依旧字节级透传。
-///     </para>
-/// </remarks>
 public class OpenAiOldUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient), IUpstream
 {
     /// <summary>
-    ///     上游名称
+    /// 上游名称
     /// </summary>
     public string Name => "openai-old";
 
     /// <summary>
-    ///     转发到老接口并原样透传响应
+    /// 转发到老接口并原样透传响应
     /// </summary>
     /// <param name="request">客户端请求</param>
     /// <param name="response">客户端响应</param>

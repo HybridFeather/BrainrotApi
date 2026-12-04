@@ -4,7 +4,7 @@ using BrainrotApi.Gateway.Service.Gateway.Upstream;
 namespace BrainrotApi.Gateway.Service.Gateway;
 
 /// <summary>
-///     Chat 的转发服务
+/// Chat 的转发服务
 /// </summary>
 public class ChatService(
     ILogger<ChatService> logger,
@@ -15,12 +15,12 @@ public class ChatService(
     GeminiUpstream gemini)
 {
     /// <summary>
-    ///     可用的模型名，只用于错误提示，须与 <see cref="CompletionsAsync" /> 的 switch 保持一致
+    /// 可用的模型名，只用于错误提示，须与 <see cref="CompletionsAsync" /> 的 switch 保持一致
     /// </summary>
     private const string SupportedModels = "openai-old、openai-new、claude、gemini";
 
     /// <summary>
-    ///     处理一次 Chat Completions 请求
+    /// 处理一次 Chat Completions 请求
     /// </summary>
     /// <param name="request">客户端请求</param>
     /// <returns>响应写完即完成</returns>

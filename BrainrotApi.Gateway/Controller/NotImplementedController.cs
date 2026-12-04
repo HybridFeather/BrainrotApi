@@ -5,14 +5,14 @@ using Microsoft.AspNetCore.Mvc;
 namespace BrainrotApi.Gateway.Controller;
 
 /// <summary>
-///  /v1 面尚未实现的转发入口
+/// /v1 面尚未实现的转发入口
 /// </summary>
 public class NotImplementedController : ControllerBase
 {
     #region 模型
 
     /// <summary>
-    ///     查询单个模型的信息
+    /// 查询单个模型的信息
     /// </summary>
     /// <param name="model">模型名</param>
     /// <returns>永不返回</returns>
@@ -23,7 +23,7 @@ public class NotImplementedController : ControllerBase
         => throw new NotImplementedException("GET /v1/models/{model} 尚未实现。");
 
     /// <summary>
-    ///     Gemini 风格的模型转发入口
+    /// Gemini 风格的模型转发入口
     /// </summary>
     /// <param name="request">上游格式请求体</param>
     /// <returns>永不返回</returns>
@@ -34,13 +34,10 @@ public class NotImplementedController : ControllerBase
         => throw new NotImplementedException("POST /v1/models/{path} 尚未实现。");
 
     /// <summary>
-    ///     删除模型
+    /// 删除模型
     /// </summary>
     /// <param name="model">模型名</param>
     /// <returns>永不返回</returns>
-    /// <remarks>
-    ///     <b>按设计不由网关实现</b>：删的是上游账号下的资源，网关没有也不该有那个权限。
-    /// </remarks>
     /// <exception cref="NotImplementedException">按设计不实现</exception>
     [HttpDelete]
     [Route("models/{model}")]
@@ -52,7 +49,7 @@ public class NotImplementedController : ControllerBase
     #region 文本
 
     /// <summary>
-    ///     文本向量化
+    /// 文本向量化
     /// </summary>
     /// <param name="request">上游格式请求体</param>
     /// <returns>永不返回</returns>
@@ -63,7 +60,7 @@ public class NotImplementedController : ControllerBase
         => throw new NotImplementedException("POST /v1/embeddings 尚未实现。");
 
     /// <summary>
-    ///     Gemini 风格的向量化
+    /// Gemini 风格的向量化
     /// </summary>
     /// <param name="request">上游格式请求体</param>
     /// <returns>永不返回</returns>
@@ -74,7 +71,7 @@ public class NotImplementedController : ControllerBase
         => throw new NotImplementedException("POST /v1/engines/{model}/embeddings 尚未实现。");
 
     /// <summary>
-    ///     文本补全，OpenAI 老版接口
+    /// 文本补全，OpenAI 老版接口
     /// </summary>
     /// <param name="request">上游格式请求体</param>
     /// <returns>永不返回</returns>
@@ -85,7 +82,7 @@ public class NotImplementedController : ControllerBase
         => throw new NotImplementedException("POST /v1/completions 尚未实现。");
 
     /// <summary>
-    ///     Claude 消息接口
+    /// Claude 消息接口
     /// </summary>
     /// <param name="request">上游格式请求体</param>
     /// <returns>永不返回</returns>
@@ -96,7 +93,7 @@ public class NotImplementedController : ControllerBase
         => throw new NotImplementedException("POST /v1/messages 尚未实现。");
 
     /// <summary>
-    ///     内容审核
+    /// 内容审核
     /// </summary>
     /// <param name="request">上游格式请求体</param>
     /// <returns>永不返回</returns>
@@ -107,7 +104,7 @@ public class NotImplementedController : ControllerBase
         => throw new NotImplementedException("POST /v1/moderations 尚未实现。");
 
     /// <summary>
-    ///     重排序
+    /// 重排序
     /// </summary>
     /// <param name="request">上游格式请求体</param>
     /// <returns>永不返回</returns>
@@ -122,7 +119,7 @@ public class NotImplementedController : ControllerBase
     #region Responses
 
     /// <summary>
-    ///     Responses 协议的 WebSocket 入口
+    /// Responses 协议的 WebSocket 入口
     /// </summary>
     /// <returns>永不返回</returns>
     /// <exception cref="NotImplementedException">尚未实现</exception>
@@ -132,7 +129,7 @@ public class NotImplementedController : ControllerBase
         => throw new NotImplementedException("GET /v1/responses 尚未实现。");
 
     /// <summary>
-    ///     Responses 压缩
+    /// Responses 压缩
     /// </summary>
     /// <param name="request">上游格式请求体</param>
     /// <returns>永不返回</returns>
@@ -147,14 +144,10 @@ public class NotImplementedController : ControllerBase
     #region 图片与音频
 
     /// <summary>
-    ///     图片变体
+    /// 图片变体
     /// </summary>
     /// <param name="request">上游格式请求体</param>
     /// <returns>永不返回</returns>
-    /// <remarks>
-    ///     <b>按设计不由网关实现</b>：仅 DALL-E 2 支持，渠道覆盖近零。
-    ///     <c>images/generations</c> 与 <c>images/edits</c> 另有实现路径。
-    /// </remarks>
     /// <exception cref="NotImplementedException">按设计不实现</exception>
     [HttpPost]
     [Route("images/variations")]
@@ -162,7 +155,7 @@ public class NotImplementedController : ControllerBase
         => throw new NotImplementedException("POST /v1/images/variations 按设计不由网关实现。");
 
     /// <summary>
-    ///     图片编辑
+    /// 图片编辑
     /// </summary>
     /// <param name="request">上游格式请求体</param>
     /// <returns>永不返回</returns>
@@ -173,7 +166,7 @@ public class NotImplementedController : ControllerBase
         => throw new NotImplementedException("POST /v1/edits 尚未实现。");
 
     /// <summary>
-    ///     音频转写
+    /// 音频转写
     /// </summary>
     /// <param name="request">上游格式请求体</param>
     /// <returns>永不返回</returns>
@@ -184,7 +177,7 @@ public class NotImplementedController : ControllerBase
         => throw new NotImplementedException("POST /v1/audio/transcriptions 尚未实现。");
 
     /// <summary>
-    ///     音频翻译
+    /// 音频翻译
     /// </summary>
     /// <param name="request">上游格式请求体</param>
     /// <returns>永不返回</returns>
@@ -195,7 +188,7 @@ public class NotImplementedController : ControllerBase
         => throw new NotImplementedException("POST /v1/audio/translations 尚未实现。");
 
     /// <summary>
-    ///     语音合成
+    /// 语音合成
     /// </summary>
     /// <param name="request">上游格式请求体</param>
     /// <returns>永不返回</returns>
@@ -206,7 +199,7 @@ public class NotImplementedController : ControllerBase
         => throw new NotImplementedException("POST /v1/audio/speech 尚未实现。");
 
     /// <summary>
-    ///     实时语音对话的 WebSocket 入口
+    /// 实时语音对话的 WebSocket 入口
     /// </summary>
     /// <returns>永不返回</returns>
     /// <exception cref="NotImplementedException">尚未实现</exception>
@@ -220,13 +213,9 @@ public class NotImplementedController : ControllerBase
     #region 文件
 
     /// <summary>
-    ///     文件列表
+    /// 文件列表
     /// </summary>
     /// <returns>永不返回</returns>
-    /// <remarks>
-    ///     <b>按设计不由网关实现</b>：文件属于上游账号下的资源，
-    ///     网关要支持就得自己存文件并维护跨渠道 id 映射，是一整套对象存储。
-    /// </remarks>
     /// <exception cref="NotImplementedException">按设计不实现</exception>
     [HttpGet]
     [Route("files")]
@@ -234,14 +223,10 @@ public class NotImplementedController : ControllerBase
         => throw new NotImplementedException("GET /v1/files 按设计不由网关实现。");
 
     /// <summary>
-    ///     上传文件
+    /// 上传文件
     /// </summary>
     /// <param name="request">上游格式请求体</param>
     /// <returns>永不返回</returns>
-    /// <remarks>
-    ///     <b>按设计不由网关实现</b>：上传必须发生在选渠道之前，
-    ///     而渠道是按模型名在后续请求里才定的，两者无法在同一时刻确定。
-    /// </remarks>
     /// <exception cref="NotImplementedException">按设计不实现</exception>
     [HttpPost]
     [Route("files")]
@@ -249,7 +234,7 @@ public class NotImplementedController : ControllerBase
         => throw new NotImplementedException("POST /v1/files 按设计不由网关实现。");
 
     /// <summary>
-    ///     删除文件
+    /// 删除文件
     /// </summary>
     /// <param name="id">文件标识</param>
     /// <returns>永不返回</returns>
@@ -260,7 +245,7 @@ public class NotImplementedController : ControllerBase
         => throw new NotImplementedException("DELETE /v1/files/{id} 按设计不由网关实现。");
 
     /// <summary>
-    ///     下载文件内容
+    /// 下载文件内容
     /// </summary>
     /// <param name="id">文件标识</param>
     /// <returns>永不返回</returns>
@@ -275,13 +260,9 @@ public class NotImplementedController : ControllerBase
     #region 微调
 
     /// <summary>
-    ///     微调任务列表
+    /// 微调任务列表
     /// </summary>
     /// <returns>永不返回</returns>
-    /// <remarks>
-    ///     <b>按设计不由网关实现</b>：小时级异步任务，需要任务表与轮询；
-    ///     且官方已用 <c>/v1/fine_tuning/jobs</c> 取代这组旧路径。
-    /// </remarks>
     /// <exception cref="NotImplementedException">按设计不实现</exception>
     [HttpGet]
     [Route("fine-tunes")]
@@ -289,7 +270,7 @@ public class NotImplementedController : ControllerBase
         => throw new NotImplementedException("GET /v1/fine-tunes 按设计不由网关实现。");
 
     /// <summary>
-    ///     创建微调任务
+    /// 创建微调任务
     /// </summary>
     /// <param name="request">上游格式请求体</param>
     /// <returns>永不返回</returns>
@@ -300,7 +281,7 @@ public class NotImplementedController : ControllerBase
         => throw new NotImplementedException("POST /v1/fine-tunes 按设计不由网关实现。");
 
     /// <summary>
-    ///     查询微调任务
+    /// 查询微调任务
     /// </summary>
     /// <param name="id">任务标识</param>
     /// <returns>永不返回</returns>
@@ -311,7 +292,7 @@ public class NotImplementedController : ControllerBase
         => throw new NotImplementedException("GET /v1/fine-tunes/{id} 按设计不由网关实现。");
 
     /// <summary>
-    ///     取消微调任务
+    /// 取消微调任务
     /// </summary>
     /// <param name="request">上游格式请求体</param>
     /// <returns>永不返回</returns>
@@ -322,7 +303,7 @@ public class NotImplementedController : ControllerBase
         => throw new NotImplementedException("POST /v1/fine-tunes/{id}/cancel 按设计不由网关实现。");
 
     /// <summary>
-    ///     微调任务事件
+    /// 微调任务事件
     /// </summary>
     /// <param name="id">任务标识</param>
     /// <returns>永不返回</returns>
@@ -337,7 +318,7 @@ public class NotImplementedController : ControllerBase
     #region 工具与搜索
 
     /// <summary>
-    ///     独立联网搜索
+    /// 独立联网搜索
     /// </summary>
     /// <param name="request">上游格式请求体</param>
     /// <returns>永不返回</returns>
@@ -348,7 +329,7 @@ public class NotImplementedController : ControllerBase
         => throw new NotImplementedException("POST /v1/alpha/search 尚未实现。");
 
     /// <summary>
-    ///     DeepSeek 风格的搜索工具
+    /// DeepSeek 风格的搜索工具
     /// </summary>
     /// <param name="request">上游格式请求体</param>
     /// <returns>永不返回</returns>
@@ -359,7 +340,7 @@ public class NotImplementedController : ControllerBase
         => throw new NotImplementedException("POST /v1/tools/search 尚未实现。");
 
     /// <summary>
-    ///     DeepSeek 风格的抓取工具
+    /// DeepSeek 风格的抓取工具
     /// </summary>
     /// <param name="request">上游格式请求体</param>
     /// <returns>永不返回</returns>

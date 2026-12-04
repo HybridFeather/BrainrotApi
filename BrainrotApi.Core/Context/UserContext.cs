@@ -3,34 +3,34 @@ using Microsoft.AspNetCore.Http;
 namespace BrainrotApi.Core.Context;
 
 /// <summary>
-///     用户上下文，由认证过滤器在鉴权阶段填充
+/// 用户上下文，由认证过滤器在鉴权阶段填充
 /// </summary>
 public class UserContext(IHttpContextAccessor httpContextAccessor)
 {
     private IDictionary<object, object?>? Items => httpContextAccessor.HttpContext?.Items;
 
     /// <summary>
-    ///     当前用户 id，未登录时为 0
+    /// 当前用户 id，未登录时为 0
     /// </summary>
     public int Id => Items?["UserId"] as int? ?? 0;
 
     /// <summary>
-    ///     当前登录用户名，未登录时为空串
+    /// 当前登录用户名，未登录时为空串
     /// </summary>
     public string Username => Items?["Username"] as string ?? string.Empty;
 
     /// <summary>
-    ///     权威角色绑定 id
+    /// 权威角色绑定 id
     /// </summary>
     public int RoleId => Items?["RoleId"] as int? ?? 0;
 
     /// <summary>
-    ///     当前会话标识，未登录时为空串
+    /// 当前会话标识，未登录时为空串
     /// </summary>
     public string SessionId => Items?["SessionId"] as string ?? string.Empty;
 
     /// <summary>
-    ///     原始 Authorization 头内容
+    /// 原始 Authorization 头内容
     /// </summary>
     public string Token => Items?["Token"] as string ?? string.Empty;
 

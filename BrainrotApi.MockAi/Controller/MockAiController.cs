@@ -6,23 +6,23 @@ using Microsoft.AspNetCore.Mvc;
 namespace BrainrotApi.MockAi.Controller;
 
 /// <summary>
-///     模拟上游：四条协议共用一个控制器，路径写在各自的 action 上
+/// 模拟上游：四条协议共用一个控制器，路径写在各自的 action 上
 /// </summary>
 [ApiController]
 public class MockAiController(IHttpContextAccessor httpContextAccessor)
 {
     /// <summary>
-    ///     官方要求的 API 版本头，缺失时直接 400
+    /// 官方要求的 API 版本头，缺失时直接 400
     /// </summary>
     private const string RequiredVersionHeader = "anthropic-version";
 
     /// <summary>
-    ///     Claude 用 529 表示上游过载，ASP.NET Core 的 <c>StatusCodes</c> 没有这个常量
+    /// Claude 用 529 表示上游过载，ASP.NET Core 的 <c>StatusCodes</c> 没有这个常量
     /// </summary>
     private const int OverloadedStatus = 529;
 
     /// <summary>
-    ///     OpenAI 老接口：<c>POST /v1/chat/completions</c>
+    /// OpenAI 老接口：<c>POST /v1/chat/completions</c>
     /// </summary>
     /// <param name="body">上游格式请求</param>
     /// <returns>响应写完即完成</returns>
@@ -103,7 +103,7 @@ public class MockAiController(IHttpContextAccessor httpContextAccessor)
     }
 
     /// <summary>
-    ///     OpenAI 新接口：<c>POST /v1/responses</c>
+    /// OpenAI 新接口：<c>POST /v1/responses</c>
     /// </summary>
     /// <param name="body">上游格式请求</param>
     /// <returns>响应写完即完成</returns>
@@ -230,7 +230,7 @@ public class MockAiController(IHttpContextAccessor httpContextAccessor)
     }
 
     /// <summary>
-    ///     Claude Messages 接口：<c>POST /v1/messages</c>
+    /// Claude Messages 接口：<c>POST /v1/messages</c>
     /// </summary>
     /// <param name="body">上游格式请求</param>
     /// <returns>响应写完即完成</returns>
@@ -338,7 +338,7 @@ public class MockAiController(IHttpContextAccessor httpContextAccessor)
     }
 
     /// <summary>
-    ///     Gemini 接口：<c>POST /v1beta/models/{model}:tell</c>
+    /// Gemini 接口：<c>POST /v1beta/models/{model}:tell</c>
     /// </summary>
     /// <param name="path">形如 <c>model:streamGenerateContent</c> 的剩余路径</param>
     /// <param name="body">上游格式请求</param>
@@ -424,7 +424,7 @@ public class MockAiController(IHttpContextAccessor httpContextAccessor)
     }
 
     /// <summary>
-    ///     校验官方要求的两个请求头
+    /// 校验官方要求的两个请求头
     /// </summary>
     /// <param name="http">当前请求</param>
     /// <param name="cancellationToken">取消令牌</param>
@@ -449,7 +449,7 @@ public class MockAiController(IHttpContextAccessor httpContextAccessor)
     }
 
     /// <summary>
-    ///     写一个非流式的 Claude 错误响应
+    /// 写一个非流式的 Claude 错误响应
     /// </summary>
     /// <param name="response">响应对象</param>
     /// <param name="statusCode">HTTP 状态码</param>
@@ -470,7 +470,7 @@ public class MockAiController(IHttpContextAccessor httpContextAccessor)
     }
 
     /// <summary>
-    ///     写一个整块的 OpenAI 风格 500 错误，用于非流式分支的失败注入
+    /// 写一个整块的 OpenAI 风格 500 错误，用于非流式分支的失败注入
     /// </summary>
     /// <param name="response">响应对象</param>
     /// <param name="cancellationToken">取消令牌</param>
@@ -491,7 +491,7 @@ public class MockAiController(IHttpContextAccessor httpContextAccessor)
     }
 
     /// <summary>
-    ///     写一个 OpenAI 风格的流内错误帧
+    /// 写一个 OpenAI 风格的流内错误帧
     /// </summary>
     /// <param name="response">响应对象</param>
     /// <param name="cancellationToken">取消令牌</param>
@@ -512,7 +512,7 @@ public class MockAiController(IHttpContextAccessor httpContextAccessor)
     }
 
     /// <summary>
-    ///     写一个具名事件帧
+    /// 写一个具名事件帧
     /// </summary>
     /// <param name="response">响应对象</param>
     /// <param name="eventName">事件名</param>
@@ -524,7 +524,7 @@ public class MockAiController(IHttpContextAccessor httpContextAccessor)
             cancellationToken);
 
     /// <summary>
-    ///     写一帧 OpenAI 老接口的 chunk
+    /// 写一帧 OpenAI 老接口的 chunk
     /// </summary>
     /// <param name="response">响应对象</param>
     /// <param name="id">响应标识</param>
@@ -552,7 +552,7 @@ public class MockAiController(IHttpContextAccessor httpContextAccessor)
     }
 
     /// <summary>
-    ///     组装 OpenAI 老接口的用量
+    /// 组装 OpenAI 老接口的用量
     /// </summary>
     /// <param name="promptTokens">输入用量</param>
     /// <param name="completionTokens">输出用量</param>
@@ -565,7 +565,7 @@ public class MockAiController(IHttpContextAccessor httpContextAccessor)
     };
 
     /// <summary>
-    ///     <c>streamGenerateContent</c> 不带 <c>alt=sse</c> 时的返回形态：一个 JSON 数组
+    /// <c>streamGenerateContent</c> 不带 <c>alt=sse</c> 时的返回形态：一个 JSON 数组
     /// </summary>
     /// <param name="response">响应对象</param>
     /// <param name="model">模型名</param>
@@ -594,7 +594,7 @@ public class MockAiController(IHttpContextAccessor httpContextAccessor)
     }
 
     /// <summary>
-    ///     写一帧 Gemini 的 SSE
+    /// 写一帧 Gemini 的 SSE
     /// </summary>
     /// <param name="response">响应对象</param>
     /// <param name="model">模型名</param>
@@ -611,7 +611,7 @@ public class MockAiController(IHttpContextAccessor httpContextAccessor)
             cancellationToken);
 
     /// <summary>
-    ///     组装一帧 Gemini 的响应体
+    /// 组装一帧 Gemini 的响应体
     /// </summary>
     /// <param name="model">模型名</param>
     /// <param name="text">本帧文本，为 null 时只带结束原因</param>
@@ -644,7 +644,7 @@ public class MockAiController(IHttpContextAccessor httpContextAccessor)
     }
 
     /// <summary>
-    ///     写一个整块的 Gemini 风格 500 错误，用于非 SSE 分支的失败注入
+    /// 写一个整块的 Gemini 风格 500 错误，用于非 SSE 分支的失败注入
     /// </summary>
     /// <param name="response">响应对象</param>
     /// <param name="cancellationToken">取消令牌</param>
@@ -665,7 +665,7 @@ public class MockAiController(IHttpContextAccessor httpContextAccessor)
     }
 
     /// <summary>
-    ///     写一个 Gemini 风格的流内错误帧，用于 SSE 分支的中途失败
+    /// 写一个 Gemini 风格的流内错误帧，用于 SSE 分支的中途失败
     /// </summary>
     /// <param name="response">响应对象</param>
     /// <param name="cancellationToken">取消令牌</param>
@@ -686,7 +686,7 @@ public class MockAiController(IHttpContextAccessor httpContextAccessor)
     }
 
     /// <summary>
-    ///     组装 Gemini 的累计用量
+    /// 组装 Gemini 的累计用量
     /// </summary>
     /// <param name="promptTokens">输入用量</param>
     /// <param name="completionTokens">输出用量</param>

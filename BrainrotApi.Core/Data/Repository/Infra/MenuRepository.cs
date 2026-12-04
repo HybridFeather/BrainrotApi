@@ -4,16 +4,12 @@ using SqlSugar;
 namespace BrainrotApi.Core.Data.Repository.Infra;
 
 /// <summary>
-///     菜单查询
+/// 菜单查询
 /// </summary>
-/// <remarks>
-///     对应 new-api: model/menu.go 的 <c>GetMenuById</c>、<c>GetAllMenus</c> 与
-///     <c>GetAllEnabledMenus</c>。
-/// </remarks>
 public class MenuRepository(SqlSugarClient db) : RepositoryBase<MenuEntity>(db)
 {
     /// <summary>
-    ///     按稳定标识查询未删除的菜单
+    /// 按稳定标识查询未删除的菜单
     /// </summary>
     /// <param name="id">菜单 id，例如 ops.channel.query</param>
     /// <returns>不存在时返回 null</returns>
@@ -25,7 +21,7 @@ public class MenuRepository(SqlSugarClient db) : RepositoryBase<MenuEntity>(db)
     }
 
     /// <summary>
-    ///     取全部未删除的菜单，按导航树的遍历顺序排列
+    /// 取全部未删除的菜单，按导航树的遍历顺序排列
     /// </summary>
     /// <returns>菜单列表，无数据时为空集合</returns>
     public async Task<List<MenuEntity>> GetOrderedAsync()
@@ -37,7 +33,7 @@ public class MenuRepository(SqlSugarClient db) : RepositoryBase<MenuEntity>(db)
     }
 
     /// <summary>
-    ///     取全部已启用且未删除的菜单，即可以授予角色的那一批
+    /// 取全部已启用且未删除的菜单，即可以授予角色的那一批
     /// </summary>
     /// <returns>菜单列表，无数据时为空集合</returns>
     public async Task<List<MenuEntity>> GetEnabledOrderedAsync()

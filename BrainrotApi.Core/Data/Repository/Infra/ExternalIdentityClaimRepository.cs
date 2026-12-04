@@ -4,16 +4,12 @@ using SqlSugar;
 namespace BrainrotApi.Core.Data.Repository.Infra;
 
 /// <summary>
-///     外部身份认领的读写
+/// 外部身份认领的读写
 /// </summary>
-/// <remarks>
-///     对应 new-api: model/external_identity_claim.go。
-///     认领与释放都是在唯一索引上的一次写入，仓储只负责按提供方与身份、或按提供方与用户定位记录。
-/// </remarks>
 public class ExternalIdentityClaimRepository(SqlSugarClient db) : RepositoryBase<ExternalIdentityClaimEntity>(db)
 {
     /// <summary>
-    ///     按提供方与提供方侧身份查询认领记录
+    /// 按提供方与提供方侧身份查询认领记录
     /// </summary>
     /// <param name="provider">外部身份提供方</param>
     /// <param name="subject">提供方侧的用户标识</param>
@@ -26,7 +22,7 @@ public class ExternalIdentityClaimRepository(SqlSugarClient db) : RepositoryBase
     }
 
     /// <summary>
-    ///     按提供方与本站用户查询该用户占用的认领记录
+    /// 按提供方与本站用户查询该用户占用的认领记录
     /// </summary>
     /// <param name="provider">外部身份提供方</param>
     /// <param name="userId">用户 id</param>
@@ -39,7 +35,7 @@ public class ExternalIdentityClaimRepository(SqlSugarClient db) : RepositoryBase
     }
 
     /// <summary>
-    ///     释放某个用户在该提供方上的认领记录
+    /// 释放某个用户在该提供方上的认领记录
     /// </summary>
     /// <param name="provider">外部身份提供方</param>
     /// <param name="userId">用户 id</param>

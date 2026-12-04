@@ -9,25 +9,12 @@ using Microsoft.AspNetCore.Http;
 namespace BrainrotApi.Gateway.Service.Gateway.Upstream;
 
 /// <summary>
-///     面向客户端写 OpenAI <c>chat/completions</c> 格式的 SSE
+/// 面向客户端写 OpenAI <c>chat/completions</c> 格式的 SSE
 /// </summary>
-/// <remarks>
-///     上游有四条不同的协议，客户端只认这一种。所有转换型适配器都通过它输出，
-///     保证「客户端看到的形状」只有一个来源。
-///     <para>
-///         它只管**帧的形状**（这一帧的 JSON 长什么样），
-///         设头、关缓冲、flush 这些传输细节交给 <see cref="ClientResponseWriter" />。
-///         字节级透传那条链路不经本类——透传一旦进了帧层就变成解析重建了。
-///     </para>
-///     <para>
-///         写出的帧序列固定为：<c>role</c> 首帧 → 若干 <c>content</c> 增量帧 →
-///         <c>finish_reason</c> 帧 → <c>usage</c> 帧 → <c>data: [DONE]</c>。
-///     </para>
-/// </remarks>
 public sealed class OpenAiStreamWriter
 {
     /// <summary>
-    ///     与全站一致的序列化选项
+    /// 与全站一致的序列化选项
     /// </summary>
     private static readonly JsonSerializerOptions JsonOptions = JsonSetup.CreateDefault();
 
@@ -37,7 +24,7 @@ public sealed class OpenAiStreamWriter
     private readonly long _created = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
     /// <summary>
-    ///     创建一个写出器
+    /// 创建一个写出器
     /// </summary>
     /// <param name="response">客户端响应</param>
     /// <param name="model">对外声称的模型名，用客户端请求的那个</param>
@@ -48,7 +35,7 @@ public sealed class OpenAiStreamWriter
     }
 
     /// <summary>
-    ///     切到 SSE 并写出首帧
+    /// 切到 SSE 并写出首帧
     /// </summary>
     /// <param name="cancellationToken">取消令牌</param>
     public async Task StartAsync(CancellationToken cancellationToken)
@@ -60,7 +47,7 @@ public sealed class OpenAiStreamWriter
     }
 
     /// <summary>
-    ///     写一帧内容增量
+    /// 写一帧内容增量
     /// </summary>
     /// <param name="text">增量文本</param>
     /// <param name="cancellationToken">取消令牌</param>
@@ -70,7 +57,7 @@ public sealed class OpenAiStreamWriter
             : FrameAsync(new JsonObject { ["content"] = text }, null, null, cancellationToken);
 
     /// <summary>
-    ///     收尾：结束原因帧 + 用量帧 + <c>[DONE]</c>
+    /// 收尾：结束原因帧 + 用量帧 + <c>[DONE]</c>
     /// </summary>
     /// <param name="finishReason">映射后的结束原因，null 时按 <c>stop</c> 处理</param>
     /// <param name="usage">用量，可能为 null（上游没给）</param>
@@ -85,7 +72,7 @@ public sealed class OpenAiStreamWriter
     }
 
     /// <summary>
-    ///     写一帧 <c>chat.completion.chunk</c>
+    /// 写一帧 <c>chat.completion.chunk</c>
     /// </summary>
     /// <param name="delta">增量内容；为 null 时不写 choices</param>
     /// <param name="finishReason">结束原因</param>
@@ -123,15 +110,11 @@ public sealed class OpenAiStreamWriter
     }
 
     /// <summary>
-    ///     写一个流内错误帧
+    /// 写一个流内错误帧
     /// </summary>
     /// <param name="response">客户端响应</param>
     /// <param name="message">错误说明</param>
     /// <param name="cancellationToken">取消令牌</param>
-    /// <remarks>
-    ///     流已经开始，状态码早发出去了，只能按 OpenAI 的约定往流里补一帧错误再结束，
-    ///     并且**不能**再发 <c>[DONE]</c>——那会让客户端以为正常收尾。
-    /// </remarks>
     public static Task WriteStreamErrorAsync(HttpResponse response, string message,
         CancellationToken cancellationToken)
     {
@@ -145,7 +128,7 @@ public sealed class OpenAiStreamWriter
     }
 
     /// <summary>
-    ///     写非流式的完整响应
+    /// 写非流式的完整响应
     /// </summary>
     /// <param name="response">客户端响应</param>
     /// <param name="body">已经被转换成 OpenAI 形状的响应</param>
@@ -156,7 +139,7 @@ public sealed class OpenAiStreamWriter
             JsonSerializer.Serialize(body, JsonOptions), cancellationToken);
 
     /// <summary>
-    ///     写一个网关自身的错误（OpenAI 错误形状）
+    /// 写一个网关自身的错误（OpenAI 错误形状）
     /// </summary>
     /// <param name="response">客户端响应</param>
     /// <param name="statusCode">HTTP 状态码</param>

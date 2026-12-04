@@ -10,25 +10,22 @@ using Microsoft.AspNetCore.Http;
 namespace BrainrotApi.Gateway.Service.Gateway.Upstream;
 
 /// <summary>
-///     上游适配器的共用部分：发请求、透传失败、切流式
+/// 上游适配器的共用部分：发请求、透传失败、切流式
 /// </summary>
-/// <remarks>
-///     四个适配器的差异在「请求怎么拼、帧怎么解」，其余完全一样，放在这里。
-/// </remarks>
 public abstract class MockUpstreamBase(HttpClient httpClient)
 {
     /// <summary>
-    ///     模拟上游宿主的地址，与 <c>BrainrotApi.MockAi</c> 的 launchSettings 对应
+    /// 模拟上游宿主的地址，与 <c>BrainrotApi.MockAi</c> 的 launchSettings 对应
     /// </summary>
     protected const string BaseUrl = "http://localhost:5154";
 
     /// <summary>
-    ///     与全站一致的序列化选项
+    /// 与全站一致的序列化选项
     /// </summary>
     protected static readonly JsonSerializerOptions JsonOptions = JsonSetup.CreateDefault();
 
     /// <summary>
-    ///     把请求 DTO 包成请求体
+    /// 把请求 DTO 包成请求体
     /// </summary>
     /// <param name="body">请求 DTO</param>
     /// <returns>UTF-8 的 JSON 内容</returns>
@@ -36,29 +33,20 @@ public abstract class MockUpstreamBase(HttpClient httpClient)
         => new(JsonSerializer.Serialize(body, JsonOptions), Encoding.UTF8, "application/json");
 
     /// <summary>
-    ///     发送上游请求
+    /// 发送上游请求
     /// </summary>
     /// <param name="request">请求</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>上游响应</returns>
-    /// <remarks>
-    ///     <c>ResponseHeadersRead</c> 是流式的前提：默认的 <c>ResponseContentRead</c> 会等整个响应
-    ///     读进内存才返回，SSE 是无限流，那样会直接挂死。
-    /// </remarks>
     protected Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         => httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
 
     /// <summary>
-    ///     把上游的错误响应原样交给客户端
+    /// 把上游的错误响应原样交给客户端
     /// </summary>
     /// <param name="response">客户端响应</param>
     /// <param name="upstream">上游响应</param>
     /// <param name="cancellationToken">取消令牌</param>
-    /// <remarks>
-    ///     上游 4xx / 5xx 属于「预期失败」，不改写成网关自己的错误形状：
-    ///     调用方拿到的是真实上游语义，状态码也一致。
-    ///     Content-Type 也照抄上游——它不一定是 JSON，猜错会让客户端解析失败。
-    /// </remarks>
     protected static async Task RelayFailureAsync(HttpResponse response, HttpResponseMessage upstream,
         CancellationToken cancellationToken)
     {
@@ -70,7 +58,7 @@ public abstract class MockUpstreamBase(HttpClient httpClient)
     }
 
     /// <summary>
-    ///     尝试把一帧的数据解析成 JSON 对象
+    /// 尝试把一帧的数据解析成 JSON 对象
     /// </summary>
     /// <param name="data">帧内容</param>
     /// <param name="node">解析结果</param>
@@ -91,17 +79,12 @@ public abstract class MockUpstreamBase(HttpClient httpClient)
 }
 
 /// <summary>
-///     客户端请求里取文本、拼上游消息
+/// 客户端请求里取文本、拼上游消息
 /// </summary>
-/// <remarks>
-///     三条上游协议对「输入」的表述各不相同：OpenAI 老接口是 <c>messages</c> 数组，
-///     新接口是 <c>input</c>，Claude 是 <c>messages</c>，Gemini 是 <c>contents.parts</c>。
-///     转换只在适配器里做，这里只负责把客户端的消息取成纯文本。
-/// </remarks>
 internal static class ChatOut
 {
     /// <summary>
-    ///     把所有消息拼成一段纯文本
+    /// 把所有消息拼成一段纯文本
     /// </summary>
     /// <param name="request">客户端请求</param>
     /// <returns>拼好的文本，没有消息时为空串</returns>
@@ -118,14 +101,10 @@ internal static class ChatOut
     }
 
     /// <summary>
-    ///     把消息列表转成上游要的 <c>messages</c> 数组
+    /// 把消息列表转成上游要的 <c>messages</c> 数组
     /// </summary>
     /// <param name="request">客户端请求</param>
     /// <returns>上游格式的列表</returns>
-    /// <remarks>
-    ///     <c>content</c> 可能是字符串也可能是多模态数组，直接克隆原样带过去，
-    ///     不为它造联合类型。
-    /// </remarks>
     public static List<ChatGptMessage> Messages(ChatGptRequest request)
         => [.. request.Messages.Select(message => new ChatGptMessage
         {
@@ -134,7 +113,7 @@ internal static class ChatOut
         })];
 
     /// <summary>
-    ///     取一段内容的纯文本
+    /// 取一段内容的纯文本
     /// </summary>
     /// <param name="content">字符串或多模态数组</param>
     /// <returns>文本</returns>

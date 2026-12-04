@@ -8,20 +8,15 @@ using Microsoft.AspNetCore.Mvc.Filters;
 namespace BrainrotApi.Gateway.Filter;
 
 /// <summary>
-///     <c>/v1</c> 面的令牌鉴权
+/// <c>/v1</c> 面的令牌鉴权
 /// </summary>
 public class TokenAuthFilter(
     TokenRepository tokenRepository,
     UserRepository userRepository,
-    ILogger<TokenAuthFilter> logger) : IAsyncAuthorizationFilter, IOrderedFilter
+    ILogger<TokenAuthFilter> logger) : IAsyncAuthorizationFilter
 {
     /// <summary>
-    ///     执行顺序：鉴权必须排在所有授权判定之前
-    /// </summary>
-    public int Order => -1000;
-
-    /// <summary>
-    ///     校验请求携带的 API 令牌，通过后把令牌与用户信息写入上下文
+    /// 校验请求携带的 API 令牌，通过后把令牌与用户信息写入上下文
     /// </summary>
     /// <param name="context">授权上下文</param>
     public async Task OnAuthorizationAsync(AuthorizationFilterContext context)
@@ -99,7 +94,7 @@ public class TokenAuthFilter(
     }
 
     /// <summary>
-    ///     从请求里取出凭据，并把各家协议的写法统一成 <c>Authorization</c> 头
+    /// 从请求里取出凭据，并把各家协议的写法统一成 <c>Authorization</c> 头
     /// </summary>
     /// <returns>原始凭据，未提供时为空串</returns>
     private static string ExtractCredential(HttpRequest request)
@@ -129,7 +124,7 @@ public class TokenAuthFilter(
     }
 
     /// <summary>
-    ///     规范化令牌文本：去掉 <c>Bearer</c> 前缀、<c>sk-</c> 前缀，并在连字符处截断
+    /// 规范化令牌文本：去掉 <c>Bearer</c> 前缀、<c>sk-</c> 前缀，并在连字符处截断
     /// </summary>
     /// <param name="raw">原始凭据</param>
     /// <returns>用于查库的令牌密钥</returns>
@@ -147,7 +142,7 @@ public class TokenAuthFilter(
     }
 
     /// <summary>
-    ///     以 OpenAI 错误格式结束请求
+    /// 以 OpenAI 错误格式结束请求
     /// </summary>
     /// <param name="context">授权上下文</param>
     /// <param name="statusCode">HTTP 状态码</param>

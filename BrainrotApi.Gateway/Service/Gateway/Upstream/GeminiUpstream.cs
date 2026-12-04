@@ -7,31 +7,17 @@ using Microsoft.AspNetCore.Http;
 namespace BrainrotApi.Gateway.Service.Gateway.Upstream;
 
 /// <summary>
-///     Gemini 适配器：<c>POST /v1beta/models/{model}:streamGenerateContent</c>
+/// Gemini 适配器：<c>POST /v1beta/models/{model}:streamGenerateContent</c>
 /// </summary>
-/// <remarks>
-///     四家里差异最大的一个：
-///     <list type="bullet">
-///         <item>方法（流式与否）写在 URL 里，不在请求体里；</item>
-///         <item>没有 <c>event:</c> 行，也没有任何结束哨兵，流结束就是连接结束；</item>
-///         <item>正文在 <c>candidates[0].content.parts[].text</c>，可能是多段；</item>
-///         <item><c>usageMetadata</c> 每帧都有且是累计值，取最后一帧即可，不能累加。</item>
-///     </list>
-///     <para>
-///         <b>与非流式共用一个 DTO</b>：它的流帧和非流式响应同形，都是
-///         <c>candidates[]</c> + <c>usageMetadata</c>，不像 Claude 那样每种事件一个结构，
-///         所以 <see cref="GeminiChatResponse" /> 一个类型就够。
-///     </para>
-/// </remarks>
 public class GeminiUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient), IUpstream
 {
     /// <summary>
-    ///     上游名称
+    /// 上游名称
     /// </summary>
     public string Name => "gemini";
 
     /// <summary>
-    ///     转发到 Gemini 接口，并把无名字的 data 帧翻译成 OpenAI chat 格式
+    /// 转发到 Gemini 接口，并把无名字的 data 帧翻译成 OpenAI chat 格式
     /// </summary>
     /// <param name="request">客户端请求</param>
     /// <param name="response">客户端响应</param>
@@ -86,7 +72,7 @@ public class GeminiUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient
     }
 
     /// <summary>
-    ///     逐帧转发流式响应
+    /// 逐帧转发流式响应
     /// </summary>
     /// <param name="response">客户端响应</param>
     /// <param name="stream">上游响应体流</param>
@@ -135,7 +121,7 @@ public class GeminiUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient
     }
 
     /// <summary>
-    ///     把一帧解析成响应对象
+    /// 把一帧解析成响应对象
     /// </summary>
     /// <param name="data">帧内容</param>
     /// <returns>非 JSON 帧返回 null</returns>
@@ -152,7 +138,7 @@ public class GeminiUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient
     }
 
     /// <summary>
-    ///     取一个候选里的全部文本片段
+    /// 取一个候选里的全部文本片段
     /// </summary>
     /// <param name="candidate">候选</param>
     /// <returns>拼接后的文本</returns>
@@ -165,7 +151,7 @@ public class GeminiUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient
     }
 
     /// <summary>
-    ///     把 Gemini 的用量转成 OpenAI 的字段
+    /// 把 Gemini 的用量转成 OpenAI 的字段
     /// </summary>
     /// <param name="usage">上游用量，可能为 null</param>
     /// <returns>OpenAI 的用量；输入为 null 时返回 null</returns>
@@ -182,7 +168,7 @@ public class GeminiUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient
     }
 
     /// <summary>
-    ///     把 Gemini 的结束原因映射成 OpenAI 的取值
+    /// 把 Gemini 的结束原因映射成 OpenAI 的取值
     /// </summary>
     /// <param name="finishReason">上游取值</param>
     /// <returns>OpenAI 的 <c>finish_reason</c></returns>
@@ -197,7 +183,7 @@ public class GeminiUpstream(HttpClient httpClient) : MockUpstreamBase(httpClient
     };
 
     /// <summary>
-    ///     把非流式响应转成 OpenAI 形状
+    /// 把非流式响应转成 OpenAI 形状
     /// </summary>
     /// <param name="upstream">上游响应</param>
     /// <param name="model">对外声称的模型名</param>

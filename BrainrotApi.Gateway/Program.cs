@@ -13,23 +13,12 @@ using SqlSugar;
 namespace BrainrotApi.Gateway;
 
 /// <summary>
-///     中转服务的启动入口
+/// 中转服务的启动入口
 /// </summary>
-/// <remarks>
-///     <b>演示阶段：数据库与设置都没接。</b>仓储、<c>OptionService</c> 与令牌鉴权整段注释掉了，
-///     宿主不读库也能启动，只为验证 <c>POST /v1/chat/completions</c> 的流式响应。
-///     <para>
-///     因此当前只有这条链路是活的，且返回的是写死的演示文章；<c>/v1/models</c> 因为
-///     <c>ModelsService</c> 一并摘掉而不可用。渠道选择、上游调用、用量换算与消费日志都还没接入。
-///     </para>
-///     <para>
-///     <c>/v1</c> 面走上游契约，**不注册**管理面的 <c>BaseResponse</c> 包装与异常兜底过滤器。
-///     </para>
-/// </remarks>
 public class Program
 {
     /// <summary>
-    ///     启动宿主
+    /// 启动宿主
     /// </summary>
     /// <param name="args">命令行参数</param>
     public static async Task Main(string[] args)
@@ -79,7 +68,7 @@ public class Program
     }
 
     /// <summary>
-    ///     注册网关自己的业务服务
+    /// 注册网关自己的业务服务
     /// </summary>
     /// <param name="services">服务容器</param>
     private static void RegisterServices(IServiceCollection services)
@@ -98,7 +87,7 @@ public class Program
     }
 
     /// <summary>
-    ///     注册上游适配器
+    /// 注册上游适配器
     /// </summary>
     /// <param name="services">服务容器</param>
     private static void RegisterUpstreams(IServiceCollection services)
@@ -123,7 +112,7 @@ public class Program
     }
 
     /// <summary>
-    ///     注册数据访问
+    /// 注册数据访问
     /// </summary>
     /// <param name="services">服务容器</param>
     private static void RegisterRepositories(IServiceCollection services)

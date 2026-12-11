@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 
-namespace BrainrotApi.Console.Object.DataTransfer;
+namespace BrainrotApi.Console.Object.DataTransfer.Auth;
 
 /// <summary>
 /// 登录请求

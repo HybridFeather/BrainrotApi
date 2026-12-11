@@ -6,4 +6,4 @@ namespace BrainrotApi.Core.Data.Repository.Gateway;
 /// <summary>
 /// 签到记录仓储
 /// </summary>
-public class CheckinRepository(SqlSugarClient db) : RepositoryBase<CheckinEntity>(db);
+public class CheckingRepository(SqlSugarClient db) : RepositoryBase<CheckingEntity>(db);

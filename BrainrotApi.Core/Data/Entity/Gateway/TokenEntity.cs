@@ -22,16 +22,22 @@ public record TokenEntity
     public int UserId { get; init; }
 
     /// <summary>
-    /// 令牌密钥，客户端用它鉴权；带 sk- 前缀，去前缀后全库唯一
+    /// 令牌明文的 SHA-256 指纹，唯一索引落在这里，认证按它等值查库；对前端完全不可见
     /// </summary>
-    [SugarColumn(ColumnName = "key", Length = 128, IsNullable = true)]
-    public string Key { get; init; } = string.Empty;
+    [SugarColumn(ColumnName = "key_hash", Length = 64, IsNullable = true)]
+    public string KeyHash { get; init; } = string.Empty;
+
+    /// <summary>
+    /// 明文末 4 位，明文存储，只用于在一堆同形令牌里认出是哪一条
+    /// </summary>
+    [SugarColumn(ColumnName = "key_hint", Length = 8, IsNullable = true)]
+    public string KeyHint { get; init; } = string.Empty;
 
     /// <summary>
     /// 令牌状态：启用、已禁用、已过期或额度耗尽
     /// </summary>
     [SugarColumn(ColumnName = "status", IsNullable = true)]
-    public TokenStatus Status { get; init; }
+    public TokenStatusEnum Status { get; init; }
 
     /// <summary>
     /// 令牌名称，由用户自取，只用于界面识别
@@ -98,7 +104,7 @@ public record TokenEntity
     /// </summary>
     [SugarColumn(ColumnName = "group", IsNullable = true)]
     public string Group { get; init; } = string.Empty;
-
+    
     /// <summary>
     /// 是否允许跨分组重试，仅在 auto 分组下生效
     /// </summary>

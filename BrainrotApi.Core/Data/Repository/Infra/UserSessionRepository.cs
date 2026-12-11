@@ -79,6 +79,50 @@ public class UserSessionRepository(SqlSugarClient db)
             .Where(session => session.UserId == userId && session.RevokedAt == 0)
             .ExecuteCommandAsync();
     }
+
+    /// <summary>
+    /// 轮换刷新令牌：旧指纹降级成"上一代"，在宽限期内仍然认
+    /// </summary>
+    /// <param name="sid">会话标识</param>
+    /// <param name="refreshHash">新刷新令牌的指纹</param>
+    /// <param name="previousHash">上一代指纹</param>
+    /// <param name="previousValidUntil">上一代的失效时间，Unix 秒</param>
+    /// <param name="lastActiveAt">最近活跃时间，Unix 秒</param>
+    /// <returns>受影响的行数</returns>
+    public async Task<int> UpdateRefreshAsync(string sid, string refreshHash, string previousHash,
+        long previousValidUntil, long lastActiveAt)
+    {
+        return await db.Updateable<UserSessionEntity>()
+            .SetColumns(session => new UserSessionEntity
+            {
+                RefreshHash = refreshHash,
+                PreviousRefreshHash = previousHash,
+                PreviousValidUntil = previousValidUntil,
+                LastActiveAt = lastActiveAt
+            })
+            .Where(session => session.Sid == sid)
+            .ExecuteCommandAsync();
+    }
+
+    /// <summary>
+    /// 吊销单个会话
+    /// </summary>
+    /// <param name="sid">会话标识</param>
+    /// <param name="reason">吊销原因</param>
+    /// <param name="now">当前 Unix 秒</param>
+    /// <returns>确实吊销了返回 true；会话不存在或此前已吊销返回 false</returns>
+    public async Task<bool> RevokeBySidAsync(string sid, string reason, long now)
+    {
+        return await db.Updateable<UserSessionEntity>()
+            .SetColumns(session => new UserSessionEntity
+            {
+                Status = UserSessionStatus.Revoked,
+                RevokedAt = now,
+                RevokedReason = reason
+            })
+            .Where(session => session.Sid == sid && session.RevokedAt == 0)
+            .ExecuteCommandHasChangeAsync();
+    }
     /// <summary>
     /// 统计指定时间之后创建的会话数，不区分用户，供签发频率告警使用
     /// </summary>

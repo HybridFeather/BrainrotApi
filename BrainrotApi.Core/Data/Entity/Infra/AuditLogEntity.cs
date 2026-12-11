@@ -6,7 +6,7 @@ namespace BrainrotApi.Core.Data.Entity.Infra;
 /// <summary>
 /// 审计日志表，记录登录、安全、管理操作与访问令牌使用等事件
 /// </summary>
-[SugarTable("infra_audit_logs")]
+[SugarTable("gateway_audit_logs")]
 public record AuditLogEntity
 {
     /// <summary>

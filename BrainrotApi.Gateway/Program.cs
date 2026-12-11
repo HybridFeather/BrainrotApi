@@ -3,7 +3,7 @@ using BrainrotApi.Core.Data;
 using BrainrotApi.Core.Data.Repository.Gateway;
 using BrainrotApi.Core.Data.Repository.Infra;
 using BrainrotApi.Core.Setting;
-using BrainrotApi.Gateway.Filter;
+using BrainrotApi.Gateway.Repository.Gateway;
 using BrainrotApi.Gateway.Service.Gateway;
 using BrainrotApi.Gateway.Service.Gateway.Background;
 using BrainrotApi.Gateway.Service.Gateway.Upstream;
@@ -136,7 +136,6 @@ public class Program
         services.AddScoped<ModelRepository>();
 
         // 令牌鉴权要读用户状态
-        services.AddScoped<UserRepository>();
 
         // 全站设置从 options 表读：启动时加载一次，运行期由 OptionRefreshService 定时重载
         services.AddScoped<OptionRepository>();

@@ -15,13 +15,6 @@ public record MenuEntity
     public string Id { get; init; } = string.Empty;
 
     /// <summary>
-    /// 名称，英文id，比如dashboard
-    /// 唯一
-    /// </summary>
-    [SugarColumn(ColumnName = "name", Length = 128, IsNullable = false)]
-    public string Name { get; init; } = string.Empty;
-
-    /// <summary>
     /// 菜单名的 i18n key，控制台按当前语言渲染成显示文本
     /// </summary>
     [SugarColumn(ColumnName = "name_key", Length = 128, IsNullable = false)]

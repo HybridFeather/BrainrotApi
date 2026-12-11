@@ -1,7 +1,4 @@
-using BrainrotApi.Core.Object.Business;
-using BrainrotApi.Core.Security;
 using BrainrotApi.Core.Setting;
-using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
 
 namespace BrainrotApi.Console.Service.Infra;
@@ -27,11 +24,6 @@ public class SessionCookieService(IOptions<AuthOptions> authOptions)
     private const string HintCookieValue = "1";
 
     /// <summary>
-    /// 刷新令牌 cookie 的作用路径，只覆盖认证相关接口
-    /// </summary>
-    private const string RefreshCookiePath = "/api/user";
-
-    /// <summary>
     /// 写入刷新令牌与提示 cookie
     /// </summary>
     /// <param name="response">HTTP 响应</param>
@@ -45,7 +37,6 @@ public class SessionCookieService(IOptions<AuthOptions> authOptions)
 
         response.Cookies.Append(RefreshCookieName, rawToken, new CookieOptions
         {
-            Path = RefreshCookiePath,
             MaxAge = TimeSpan.FromSeconds(maxAge),
             Expires = expires,
             HttpOnly = true,
@@ -55,6 +46,16 @@ public class SessionCookieService(IOptions<AuthOptions> authOptions)
 
         WriteHint(response, maxAge, expires, secure);
     }
+
+    /// <summary>
+    /// 读出刷新令牌原文
+    /// </summary>
+    /// <param name="request">HTTP 请求</param>
+    /// <returns>cookie 不存在或为空时返回 null</returns>
+    public string? ReadRefresh(HttpRequest request) =>
+        request.Cookies.TryGetValue(RefreshCookieName, out var value) && !string.IsNullOrEmpty(value)
+            ? value
+            : null;
 
     /// <summary>
     /// 清空刷新令牌与提示 cookie
@@ -67,7 +68,6 @@ public class SessionCookieService(IOptions<AuthOptions> authOptions)
 
         response.Cookies.Append(RefreshCookieName, string.Empty, new CookieOptions
         {
-            Path = RefreshCookiePath,
             MaxAge = TimeSpan.Zero,
             Expires = past,
             HttpOnly = true,

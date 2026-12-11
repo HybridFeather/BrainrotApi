@@ -3,8 +3,13 @@ namespace BrainrotApi.Core.Constant;
 /// <summary>
 /// 用户状态，数值与 new-api 的 <c>common.UserStatus*</c> 一致
 /// </summary>
-public enum UserStatus
+public enum UserStatusEnum
 {
+    /// <summary>
+    /// 未知状态，承接脏数据或未写入状态的行，一律按不可用处理
+    /// </summary>
+    Unknown = 0,
+
     /// <summary>
     /// 已启用
     /// </summary>

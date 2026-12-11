@@ -5,7 +5,12 @@ namespace BrainrotApi.Core.Data.Entity.Gateway;
 /// <summary>
 /// 渠道能力表，记录"某个分组的某个模型可以由哪些渠道提供"
 /// </summary>
+/// <remarks>
+/// 已过时。模型与渠道的对应关系改由渠道分组 + 渠道自身的模型清单表达，
+/// 新代码不要再读写这张表；保留实体只为兼容存量数据与既有查询。
+/// </remarks>
 [SugarTable("gateway_abilities")]
+[Obsolete("gateway_abilities 已废弃，模型可用性请走渠道分组与渠道模型清单，不要在新代码中使用本实体")]
 public record AbilityEntity
 {
     /// <summary>

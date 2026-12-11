@@ -1,7 +1,10 @@
 using BrainrotApi.Core.Constant;
-using BrainrotApi.Core.Data.Repository.Gateway;
 using BrainrotApi.Core.Data.Repository.Infra;
 using BrainrotApi.Core.Object.DataTransfer.Chat;
+using System.Security.Cryptography;
+using System.Text;
+using BrainrotApi.Core.Data.Entity.Infra;
+using BrainrotApi.Gateway.Repository.Gateway;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 
@@ -12,7 +15,7 @@ namespace BrainrotApi.Gateway.Filter;
 /// </summary>
 public class TokenAuthFilter(
     TokenRepository tokenRepository,
-    UserRepository userRepository,
+    //UserRepository userRepository,
     ILogger<TokenAuthFilter> logger) : IAsyncAuthorizationFilter
 {
     /// <summary>
@@ -32,7 +35,8 @@ public class TokenAuthFilter(
 
         var key = NormalizeKey(raw);
 
-        var token = await tokenRepository.GetByKeyAsync(key);
+        // 库里只存令牌明文的 SHA-256 指纹，按指纹等值查
+        var token = await tokenRepository.GetByKeyHashAsync(TokenKeyHash(key));
         if (token is null)
         {
             logger.LogInformation("令牌不存在：路径 {Path}", http.Request.Path);
@@ -41,7 +45,7 @@ public class TokenAuthFilter(
         }
 
         // 状态不是启用、已过期、额度耗尽，对外一律"令牌无效"，不区分具体原因
-        if (token.Status != TokenStatus.Enabled)
+        if (token.Status != TokenStatusEnum.Enabled)
         {
             logger.LogInformation("令牌状态不可用：令牌 {TokenId} 状态 {Status}", token.Id, token.Status);
             Reject(context, StatusCodes.Status401Unauthorized, "令牌无效。");
@@ -64,7 +68,8 @@ public class TokenAuthFilter(
         }
 
         // 软删用户的令牌仍然存在，但必须读作无效
-        var user = await userRepository.GetByIdAsync(token.UserId);
+        //var user = await userRepository.GetByIdAsync(token.UserId);
+        UserEntity user = null;
         if (user is null)
         {
             logger.LogInformation("令牌所属用户不存在：令牌 {TokenId} 用户 {UserId}", token.Id, token.UserId);
@@ -72,7 +77,7 @@ public class TokenAuthFilter(
             return;
         }
 
-        if (user.Status != UserStatus.Enabled)
+        if (user.Status != UserStatusEnum.Enabled)
         {
             logger.LogInformation("令牌所属用户已被禁用：令牌 {TokenId} 用户 {UserId}", token.Id, token.UserId);
             Reject(context, StatusCodes.Status403Forbidden, "用户已被禁用。");
@@ -86,7 +91,7 @@ public class TokenAuthFilter(
         items["TokenId"] = token.Id;
         items["UserId"] = user.Id;
         items["Username"] = user.Username;
-        items["TokenKey"] = token.Key;
+        items["TokenKey"] = token.KeyHint;
         items["UsingGroup"] = usingGroup;
 
         logger.LogDebug("令牌鉴权通过：令牌 {TokenId} 用户 {UserId} 分组 {Group} 路径 {Path}",
@@ -144,9 +149,14 @@ public class TokenAuthFilter(
     /// <summary>
     /// 以 OpenAI 错误格式结束请求
     /// </summary>
-    /// <param name="context">授权上下文</param>
-    /// <param name="statusCode">HTTP 状态码</param>
-    /// <param name="message">错误说明</param>
+    /// <summary>
+    /// 计算令牌明文的 SHA-256 指纹，与 new-api 的 KeyHash 列一致：小写十六进制
+    /// </summary>
+    /// <param name="key">已规范化的令牌明文</param>
+    /// <returns>指纹</returns>
+    private static string TokenKeyHash(string key) =>
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(key))).ToLowerInvariant();
+
     private static void Reject(AuthorizationFilterContext context, int statusCode, string message)
     {
         context.Result = new ObjectResult(new OpenAiErrorResponse

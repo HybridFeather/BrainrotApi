@@ -1,3 +1,5 @@
+using System.Text.Json.Nodes;
+using BrainrotApi.Core.Constant;
 using SqlSugar;
 
 namespace BrainrotApi.Core.Data.Entity.Gateway;
@@ -27,10 +29,10 @@ public record LogEntity
     public long CreatedAt { get; init; }
 
     /// <summary>
-    /// 日志类型：1 充值、2 消费、3 管理、4 系统、5 报错、6 退款、7 登录
+    /// 日志类型：充值、消费、管理、系统、报错、退款、登录
     /// </summary>
     [SugarColumn(ColumnName = "type", IsNullable = true)]
-    public int Type { get; init; }
+    public LogTypeEnum Type { get; init; }
 
     /// <summary>
     /// 日志正文，消费与报错日志里是消息数组序列化后的 JSON 文本
@@ -131,6 +133,6 @@ public record LogEntity
     /// <summary>
     /// 结构化附加信息的 JSON 文本，存放缓存命中、计费倍率、操作者身份等非固定字段
     /// </summary>
-    [SugarColumn(ColumnName = "other", IsNullable = true)]
-    public string Other { get; init; } = string.Empty;
+    [SugarColumn(ColumnName = "other",ColumnDataType = "jsonb", IsNullable = true,IsJson = true)]
+    public JsonObject? Other { get; init; }
 }

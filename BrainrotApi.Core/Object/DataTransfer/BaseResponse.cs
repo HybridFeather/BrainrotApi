@@ -31,3 +31,33 @@ public record BaseResponse<T>
     [JsonPropertyName("data")]
     public T? Data { get; init; }
 }
+
+/// <summary>
+/// 基础查询请求体
+/// </summary>
+public record BaseSearchRequestBody
+{
+    /// <summary>
+    /// 页数
+    /// </summary>
+    [JsonPropertyName("page")]
+    public int Page { get; init; } = 1;
+
+    /// <summary>
+    /// 每页个数
+    /// </summary>
+    [JsonPropertyName("pageSize")]
+    public int PageSize { get; init; } = 10;
+}
+
+/// <summary>
+/// 基础查询响应体
+/// </summary>
+public record BaseSearchResponseBody
+{
+    /// <summary>
+    /// 查询结果数量
+    /// </summary>
+    [JsonPropertyName("count")]
+    public int Count { get; init; }
+}

@@ -59,7 +59,10 @@ public class JwtService(IOptions<AuthOptions> authOptions, IOptions<JwtOptions> 
     {
         if (string.IsNullOrWhiteSpace(raw)) return (null, false, null);
 
-        var handler = new JwtSecurityTokenHandler();
+        // MapInboundClaims 默认是 true：校验时会把 "sub" 改写成
+        // http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier，
+        // 后面按原名读声明就会拿到 null，令牌看着"校验失败"，实际是名字被换掉了。
+        var handler = new JwtSecurityTokenHandler { MapInboundClaims = false };
         if (!handler.CanReadToken(raw)) return (null, false, null);
 
         try

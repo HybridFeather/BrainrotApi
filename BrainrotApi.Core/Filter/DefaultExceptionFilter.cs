@@ -23,7 +23,7 @@ public class DefaultExceptionFilter(ILogger<DefaultExceptionFilter> logger) : IA
         {
             // 未处理异常先统一给 1，错误码细分以后再定
             Code = 1,
-            Message = $"Error: {context.Exception.Message}"
+            Message = $"{context.Exception.Message}"
         };
 
         context.Result = new ObjectResult(response)

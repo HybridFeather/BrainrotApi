@@ -34,22 +34,43 @@ public record UserEntity
     public string DisplayName { get; init; } = string.Empty;
 
     /// <summary>
+    /// 旧版等级值，已被 role_id 取代；只保留以便存量行和回滚仍能读出
+    /// </summary>
+    [SugarColumn(ColumnName = "role", IsNullable = true)]
+    [Obsolete]
+    public int Role { get; init; }
+
+    /// <summary>
     /// 权威角色绑定
     /// </summary>
-    [SugarColumn(ColumnName = "role_id", IsNullable = false)]
+    [SugarColumn(ColumnName = "role_id", IsNullable = false,DefaultValue = "0")]
     public int RoleId { get; init; }
 
     /// <summary>
     /// 用户状态
     /// </summary>
     [SugarColumn(ColumnName = "status", IsNullable = true)]
-    public UserStatus Status { get; init; } = UserStatus.Enabled;
+    public UserStatusEnum Status { get; init; } = UserStatusEnum.Enabled;
 
     /// <summary>
     /// 邮箱
     /// </summary>
     [SugarColumn(ColumnName = "email", Length = 128, IsNullable = true)]
     public string Email { get; init; } = string.Empty;
+
+    /// <summary>
+    /// 旧版面板访问令牌，仅在升级过渡期内使用；删列时一并移除
+    /// </summary>
+    [SugarColumn(ColumnName = "access_token", Length = 32, IsNullable = true)]
+    [Obsolete]
+    public string AccessToken { get; init; } = string.Empty;
+
+    /// <summary>
+    /// 旧版面板访问令牌的签发时间，Unix 秒
+    /// </summary>
+    [SugarColumn(ColumnName = "access_token_created_at", IsNullable = true)]
+    [Obsolete]
+    public long AccessTokenCreatedAt { get; init; }
 
     /// <summary>
     /// 绑定的 GitHub 账号标识
@@ -139,7 +160,7 @@ public record UserEntity
     /// 绑定的 Linux.do 账号标识
     /// </summary>
     [SugarColumn(ColumnName = "linux_do_id", IsNullable = true)]
-    public string LinuxDOId { get; init; } = string.Empty;
+    public string LinuxDoId { get; init; } = string.Empty;
 
     /// <summary>
     /// 用户设置，JSON 文本

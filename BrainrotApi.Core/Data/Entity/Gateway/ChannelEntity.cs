@@ -22,16 +22,10 @@ public record ChannelEntity
     public int Type { get; init; }
 
     /// <summary>
-    /// 上游密钥；多 Key 模式下是换行分隔的多个密钥或 JSON 数组文本
-    /// </summary>
-    [SugarColumn(ColumnName = "key", IsNullable = false)]
-    public string Key { get; init; } = string.Empty;
-
-    /// <summary>
     /// OpenAI 组织标识，转发时作为 OpenAI-Organization 请求头发送
     /// </summary>
     [SugarColumn(ColumnName = "open_ai_organization", IsNullable = true)]
-    public string OpenAIOrganization { get; init; } = string.Empty;
+    public string OpenAiOrganization { get; init; } = string.Empty;
 
     /// <summary>
     /// 连通性测试使用的模型名
@@ -79,7 +73,7 @@ public record ChannelEntity
     /// 上游接口地址，为空时回退到该渠道类型的内置默认地址
     /// </summary>
     [SugarColumn(ColumnName = "base_url", IsNullable = true)]
-    public string BaseURL { get; init; } = string.Empty;
+    public string BaseUrl { get; init; } = string.Empty;
 
     /// <summary>
     /// 附加信息，JSON 文本
@@ -102,15 +96,16 @@ public record ChannelEntity
     /// <summary>
     /// 渠道支持的模型清单，逗号分隔
     /// </summary>
-    [SugarColumn(ColumnName = "models", IsNullable = true)]
+    [SugarColumn(ColumnName = "models", IsNullable = true,Length = 500)]
+    [Obsolete("已弃用")]
     public string Models { get; init; } = string.Empty;
 
     /// <summary>
-    /// 可用分组，逗号分隔，决定哪些用户分组能路由到本渠道
+    /// 渠道所属的渠道分组ID
     /// </summary>
     [SugarColumn(ColumnName = "group", Length = 64, IsNullable = true)]
     public string Group { get; init; } = string.Empty;
-
+    
     /// <summary>
     /// 本渠道累计消耗的额度
     /// </summary>
@@ -156,8 +151,8 @@ public record ChannelEntity
     /// <summary>
     /// 渠道额外设置，JSON 文本，含代理、密钥等转发参数
     /// </summary>
-    [SugarColumn(ColumnName = "setting", ColumnDataType = "text", IsNullable = true)]
-    public string Setting { get; init; } = string.Empty;
+    [SugarColumn(ColumnName = "setting", ColumnDataType = "jsonb", IsNullable = true,IsJson = true)]
+    public JsonObject? Setting { get; init; }
 
     /// <summary>
     /// 请求参数覆盖规则，JSON 文本
@@ -186,6 +181,6 @@ public record ChannelEntity
     /// <summary>
     /// 其他设置，JSON 文本，存放 Azure 版本这类不需要检索的信息
     /// </summary>
-    [SugarColumn(ColumnName = "settings", IsNullable = true)]
-    public string OtherSettings { get; init; } = string.Empty;
+    [SugarColumn(ColumnName = "settings", ColumnDataType = "jsonb",IsNullable = true,IsJson = true)]
+    public JsonObject Settings { get; init; } = new();
 }

@@ -1,7 +1,8 @@
 using BrainrotApi.Core.Data.Entity.Gateway;
+using BrainrotApi.Core.Data.Repository;
 using SqlSugar;
 
-namespace BrainrotApi.Core.Data.Repository.Gateway;
+namespace BrainrotApi.Gateway.Repository.Gateway;
 
 /// <summary>
 /// 令牌查询
@@ -9,14 +10,14 @@ namespace BrainrotApi.Core.Data.Repository.Gateway;
 public class TokenRepository(SqlSugarClient db) : RepositoryBase<TokenEntity>(db)
 {
     /// <summary>
-    /// 按令牌密钥查询未删除的令牌，请求鉴权的入口
+    /// 按令牌指纹查询未删除的令牌，请求鉴权的入口
     /// </summary>
-    /// <param name="key">令牌密钥，已去掉 sk- 前缀</param>
+    /// <param name="keyHash">令牌明文的 SHA-256 指纹</param>
     /// <returns>不存在时返回 null；命中多条同样返回 null</returns>
-    public async Task<TokenEntity?> GetByKeyAsync(string key)
+    public async Task<TokenEntity?> GetByKeyHashAsync(string keyHash)
     {
         return await Db.Queryable<TokenEntity>()
-            .Where(token => token.Key == key && token.DeletedAt == null)
+            .Where(token => token.KeyHash == keyHash && token.DeletedAt == null)
             .FirstAsync();
     }
 }

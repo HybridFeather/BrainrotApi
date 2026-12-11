@@ -1,7 +1,7 @@
 using BrainrotApi.Core.Data.Entity.Infra;
 using SqlSugar;
 
-namespace BrainrotApi.Core.Data.Repository.Infra;
+namespace BrainrotApi.Console.Repository.Infra;
 
 /// <summary>
 /// 用户查询
@@ -59,5 +59,33 @@ public class UserRepository(SqlSugarClient db)
             .SetColumns(user => user.AuthVersion == user.AuthVersion + 1)
             .Where(user => user.Id == id)
             .ExecuteCommandHasChangeAsync();
+    }
+
+    /// <summary>
+    /// 只改昵称
+    /// </summary>
+    /// <param name="id">用户 id</param>
+    /// <param name="displayName">新昵称</param>
+    /// <returns>受影响的行数</returns>
+    public async Task<int> UpdateDisplayNameAsync(int id, string displayName)
+    {
+        return await db.Updateable<UserEntity>()
+            .SetColumns(user => new UserEntity { DisplayName = displayName })
+            .Where(user => user.Id == id && user.DeletedAt == null)
+            .ExecuteCommandAsync();
+    }
+
+    /// <summary>
+    /// 只改密码哈希
+    /// </summary>
+    /// <param name="id">用户 id</param>
+    /// <param name="password">bcrypt 哈希，不是明文</param>
+    /// <returns>受影响的行数</returns>
+    public async Task<int> UpdatePasswordAsync(int id, string password)
+    {
+        return await db.Updateable<UserEntity>()
+            .SetColumns(user => new UserEntity { Password = password })
+            .Where(user => user.Id == id && user.DeletedAt == null)
+            .ExecuteCommandAsync();
     }
 }

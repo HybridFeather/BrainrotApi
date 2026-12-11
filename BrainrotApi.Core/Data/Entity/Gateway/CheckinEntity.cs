@@ -6,7 +6,7 @@ namespace BrainrotApi.Core.Data.Entity.Gateway;
 /// 签到记录表，按用户与日期记录每日签到及其奖励额度，同一用户同一天只能有一条
 /// </summary>
 [SugarTable("gateway_checkins")]
-public record CheckinEntity
+public record CheckingEntity
 {
     /// <summary>
     /// 主键

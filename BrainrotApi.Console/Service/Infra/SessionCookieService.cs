@@ -11,12 +11,12 @@ public class SessionCookieService(IOptions<AuthOptions> authOptions)
     /// <summary>
     /// 刷新令牌 cookie 名
     /// </summary>
-    private const string RefreshCookieName = "brainrot_refresh";
+    private const string RefreshCookieName = "console_refresh";
 
     /// <summary>
     /// 会话提示 cookie 名，可被前端脚本读取
     /// </summary>
-    private const string HintCookieName = "brainrot_has_session";
+    private const string HintCookieName = "console_has_session";
 
     /// <summary>
     /// 提示 cookie 的唯一取值
